@@ -20,8 +20,23 @@ export const contactServiceOptions: { value: string; label: string }[] = [
   { value: "ai-fact-check", label: "AI fact-check & fix" },
   { value: "local-ai-setup", label: "Local AI visibility setup" },
   { value: "ai-crawler-unblock", label: "AI crawler unblock" },
+  { value: "travel-starter", label: "Travel visibility starter" },
   { value: "not-sure", label: "Not sure yet" },
 ];
+
+/**
+ * Services on /services that the contact server action does not accept yet, so the form does
+ * not offer them (a submission would fail validation). To enable one: add its slug to
+ * CONTACT_SERVICES in src/app/actions/contact-schema.ts, add its option above (before
+ * "not-sure", e.g. { value: "travel-starter", label: "Travel visibility starter" }) and remove it
+ * here. tests/content/seo-copy.test.ts and tests/quote/catalog.test.ts fail until all three agree.
+ */
+export const contactServicesAwaitingSchema: readonly string[] = [];
+
+/** Where an order button for a service links: the form preset to that service once the form offers it. */
+export function contactHrefFor(slug: string): string {
+  return contactServicesAwaitingSchema.includes(slug) ? "/contact?service=not-sure" : `/contact?service=${slug}`;
+}
 
 /**
  * @deprecated R5 edit 9: the budget field is no longer in the form. The server still accepts the

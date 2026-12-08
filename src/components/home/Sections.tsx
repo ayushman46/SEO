@@ -178,7 +178,7 @@ function PriceLine({ value }: { value: string }) {
 }
 
 /**
- * v1.1 service cards. Eight services: one column on phones, two from md, four
+ * v1.1 service cards. Nine services (the ninth spans its row): one column on phones, two from md, four
  * from xl (two even rows, no orphan).
  */
 export function ServicesTeaser() {
@@ -202,7 +202,8 @@ export function ServicesTeaser() {
           </div>
           <ul className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {services.map((service, i) => (
-              <li key={service.slug}>
+              // The ninth card (travel starter) spans the row so no card sits alone on the last line.
+              <li key={service.slug} className={i === 8 ? "md:col-span-2 xl:col-span-4" : undefined}>
                 <Reveal delay={(i % 4) * 90} className="h-full">
                   <Link
                     href={`/services#${service.slug}`}

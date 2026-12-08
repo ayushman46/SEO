@@ -27,7 +27,16 @@ import {
   pricingRateCardHeader,
 } from "@/content/pricing";
 import { aboutClosing, aboutFounder, aboutPage, aboutSections } from "@/content/about";
-import { contactForm, contactNextSteps, contactPage, contactQuoteCopy, contactServiceOptions } from "@/content/contact";
+import {
+  contactForm,
+  contactHrefFor,
+  contactNextSteps,
+  contactPage,
+  contactQuoteCopy,
+  contactServiceOptions,
+  contactServicesAwaitingSchema,
+} from "@/content/contact";
+import { CONTACT_SERVICES } from "@/app/actions/contact-schema";
 import { QUOTE_TEXT } from "@/lib/quote/quote";
 import {
   auditAiCopy,
@@ -207,6 +216,7 @@ describe("content rules", () => {
       "ai-fact-check",
       "local-ai-setup",
       "ai-crawler-unblock",
+      "travel-starter",
     ]);
     for (const s of services) expect(s.priceFrom).toMatch(/\$\d/);
   });
@@ -219,6 +229,7 @@ describe("content rules", () => {
     expect(price("ai-fact-check")).toBe("$59");
     expect(price("local-ai-setup")).toBe("$99 per location");
     expect(price("ai-crawler-unblock")).toBe("$49");
+    expect(price("travel-starter")).toBe("$99");
   });
 
   it("service descriptions carry no placeholders, so Service JSON-LD keeps them", () => {
@@ -278,7 +289,7 @@ describe("content rules", () => {
     expect(allCopy.match(market)?.length).toBe(1);
     expect(pricingNote).toMatch(/Our Full audit and Fix sprint are priced below/);
     expect(pricingExtrasHeading).toBe("Other services");
-    expect(pricingExtrasUsd).toHaveLength(4);
+    expect(pricingExtrasUsd).toHaveLength(5);
   });
 
   it("one product name and one reply time everywhere (R5 B3, B10)", () => {
@@ -315,9 +326,11 @@ describe("content rules", () => {
     expect(allCopy).not.toMatch(/\bfive (focused |fixed-scope )?services\b/i);
   });
 
-  it("footer lists every service", () => {
+  it("footer lists every service; the travel package through its own page", () => {
     const footer = site.footerGroups.find((g) => g.title === "Services")!;
-    expect(footer.links.map((l) => l.href)).toEqual(services.map((s) => `/services#${s.slug}`));
+    const viaPage: Record<string, string> = { "travel-starter": "/for-travel" };
+    expect(footer.links.map((l) => l.href)).toEqual(services.map((s) => viaPage[s.slug] ?? `/services#${s.slug}`));
+    expect(footer.links.find((l) => l.href === "/for-travel")!.label).toBe("For travel businesses");
   });
 
   it("home FAQ answers the wrong-AI-answer question", () => {
@@ -349,8 +362,16 @@ describe("content rules", () => {
     expect(pricingServicesLink.href).toBe("/services");
   });
 
-  it("contact service options cover every service plus not-sure", () => {
-    expect(contactServiceOptions.map((o) => o.value)).toEqual([...services.map((s) => s.slug), "not-sure"]);
+  it("contact service options cover every service plus not-sure, except those the server does not accept yet", () => {
+    const offered = services.map((s) => s.slug).filter((slug) => !contactServicesAwaitingSchema.includes(slug));
+    expect(contactServiceOptions.map((o) => o.value)).toEqual([...offered, "not-sure"]);
+    // A slug waits only while CONTACT_SERVICES lacks it: once the schema accepts it, move it into the options.
+    for (const slug of contactServicesAwaitingSchema) {
+      expect(services.some((s) => s.slug === slug), slug).toBe(true);
+      expect((CONTACT_SERVICES as readonly string[]).includes(slug), `${slug} is accepted now: add its option`).toBe(false);
+      expect(contactHrefFor(slug)).toBe("/contact?service=not-sure");
+    }
+    expect(contactHrefFor("technical-fixes")).toBe("/contact?service=technical-fixes");
   });
 
   it("USD tier prices are the agreed list prices", () => {
@@ -392,6 +413,7 @@ describe("content rules", () => {
       ["Local AI visibility setup", "₹3,999 per location"],
       ["AI crawler unblock", "₹2,999"],
       ["Content & entity", "From ₹6,999"],
+      ["Travel visibility starter", "₹7,999"],
     ]);
     expect(allCopy).not.toMatch(/Hindi|Hinglish/);
     expect(pricingIndiaNotes).toContain("UPI, bank transfer or card, against an invoice we send before work starts");
@@ -435,8 +457,8 @@ describe("content rules", () => {
   it("the /pricing catalog covers the tiers and every 'Other services' row (R7 #20)", () => {
     const offers = offerCatalogLd([...pricingTiers, ...pricingExtrasUsd.map(offerSourceFromExtra)])
       .itemListElement as Array<Record<string, unknown>>;
-    expect(offers).toHaveLength(8);
-    expect(offers.map((o) => o.price)).toEqual([0, 39, 149, 19, 59, 99, 49, 99]);
+    expect(offers).toHaveLength(9);
+    expect(offers.map((o) => o.price)).toEqual([0, 39, 149, 19, 59, 99, 49, 99, 99]);
     for (const o of offers) expect(o.priceCurrency).toBe("USD");
     const local = offers.find((o) => o.name === pricingExtrasUsd[1].name)!;
     expect(local.priceSpecification).toMatchObject({ price: 99, priceCurrency: "USD", unitText: "per location" });

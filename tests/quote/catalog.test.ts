@@ -12,6 +12,9 @@ import {
 } from "@/content/pricing";
 import { auditQuoteCopy } from "@/content/audit";
 import { CONTACT_SERVICES } from "@/app/actions/contact-schema";
+import { contactServicesAwaitingSchema } from "@/content/contact";
+import { travelPrices } from "@/content/travel";
+import { FIXER_CATALOG_KEY } from "@/lib/quote/mapping";
 
 /**
  * "From $99" → {from, 99}; "$149" → {fixed, 149}; "Included in the Full audit · $39" → {fixed, 39};
@@ -34,6 +37,7 @@ const INDIA_EXTRA_KEYS: Record<string, CatalogKey> = {
   "Local AI visibility setup": "local-ai-setup",
   "AI crawler unblock": "ai-crawler-unblock",
   "Content & entity": "content-entity",
+  "Travel visibility starter": "travel-starter",
 };
 
 describe("catalog matches the published prices", () => {
@@ -90,7 +94,7 @@ describe("catalog matches the published prices", () => {
       expect(key, `unmapped extra ${extra.name}`).toBeDefined();
       expect(parsePrice(extra.price, "$"), extra.name).toEqual(catalogItem(key).usd);
     }
-    expect(pricingExtrasUsd.map((e) => e.price)).toEqual(["$59", "$99 per location", "$49", "From $99"]);
+    expect(pricingExtrasUsd.map((e) => e.price)).toEqual(["$59", "$99 per location", "$49", "From $99", "$99"]);
   });
 
   it("the Fix sprint's larger-job price on /pricing and /services is the catalog's (R5 B1, ruling 6)", () => {
@@ -124,12 +128,29 @@ describe("catalog matches the published prices", () => {
     expect(pricingIndiaExtras.find((e) => /content/i.test(e.name))?.price).toBe("From ₹6,999");
   });
 
-  it("every catalog slug is an orderable contact-form service", () => {
+  it("every catalog slug is an orderable contact-form service (or listed as awaiting the contact schema)", () => {
     for (const item of CATALOG) {
       for (const slug of [item.serviceSlug, ...item.alsoMatches]) {
-        expect((CONTACT_SERVICES as readonly string[]).includes(slug), slug).toBe(true);
+        const accepted = (CONTACT_SERVICES as readonly string[]).includes(slug);
+        expect(accepted || contactServicesAwaitingSchema.includes(slug), slug).toBe(true);
       }
     }
+  });
+
+  it("the Travel visibility starter is a fixed ₹7,999 / $99 package sold on /services, /pricing and /for-travel", () => {
+    const item = catalogItem("travel-starter");
+    expect(item.serviceSlug).toBe("travel-starter");
+    expect(item.label).toBe("Travel visibility starter");
+    expect(item.usd).toEqual({ amount: 99, kind: "fixed" });
+    expect(item.inr).toEqual({ amount: 7999, kind: "fixed" });
+    expect(item.quotable).toBe(true);
+    expect(catalogItemForSlug("travel-starter")).toBe(item);
+    expect(services.find((s) => s.slug === "travel-starter")!.name).toBe(item.label);
+    expect(pricingIndiaExtras.find((e) => e.name === item.label)!.price).toBe("₹7,999");
+    expect(pricingExtrasUsd.find((e) => e.name === item.label)!.price).toBe("$99");
+    expect(travelPrices).toEqual({ inr: "₹7,999", usd: "$99" });
+    // No audit finding routes to a vertical package: it is ordered on its own.
+    expect(Object.values(FIXER_CATALOG_KEY)).not.toContain("travel-starter");
   });
 
   it("keys are unique and slugs resolve to one item", () => {

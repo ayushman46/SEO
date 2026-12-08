@@ -7,7 +7,7 @@ export const servicesPage = {
   metaDescription:
     "Fixed-price SEO and GEO services done by a person: Full audit $39, Fix sprint $149 for up to 8 code fixes, monitoring $19 a month. No contract.",
   kicker: "Services",
-  title: "Eight services at published prices, no contract",
+  title: "Nine services at published prices, no contract",
   // The page-level limit (Fable's ruling 4): stated once here; cards keep only limits unique to them.
   intro: `Each has a fixed scope and is done by a person. ${offerLines.proof} We cannot control what Google or an AI shows, so no service promises a ranking or a citation.`,
 } satisfies PageCopy;
@@ -166,6 +166,25 @@ export const services = [
     forWho:
       "Startup and SaaS founders and small businesses on Cloudflare or a managed host who never chose to block AI crawlers and cannot tell which layer is doing it.",
     priceFrom: "$49",
+  },
+  {
+    slug: "travel-starter",
+    name: "Travel visibility starter",
+    tagline: "For homestays, guesthouses, cafés, camps and activity schools that want more guests to book direct.",
+    description:
+      "We tidy your Google Business Profile, write one fact sheet and FAQ page for your site, and make your prices, check-in times and location read the same on your site and up to 3 listing sites such as Booking.com, Airbnb or MakeMyTrip. Then we check that AI crawlers can reach your site and re-check everything after 30 days. For one property and its website.",
+    deliverables: [
+      "Google Business Profile tidy-up: categories, opening or check-in hours, photo guidance, and your booking and WhatsApp links",
+      "A fact sheet and FAQ page for your site that answers what guests ask: price per night, check-in time, distance to the beach or ghat, parking and pets",
+      "The same facts on your site and up to 3 listing sites you already use (you make the changes yourself, and we never ask for passwords)",
+      "An AI crawler check of your site, with the fix named if something blocks them",
+      "Before the work, up to 8 questions a tourist would ask about your town, typed by a person into ChatGPT and Google, with dated screenshots of who they name",
+      "A re-check after 30 days: the same questions again and your facts on each listing, with dated screenshots",
+      "Not promised: more bookings, a ranking or a mention in any AI answer. Listing sites and AI assistants update on their own schedule",
+    ],
+    forWho:
+      "Owner-run travel and tourism businesses in places such as Goa, Rishikesh, Manali, Udaipur, Jaipur, Kerala and Pondicherry.",
+    priceFrom: "$99",
   },
 ] satisfies Service[];
 

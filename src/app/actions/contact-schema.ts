@@ -23,6 +23,7 @@ export const CONTACT_SERVICES = [
   "ai-fact-check",
   "local-ai-setup",
   "ai-crawler-unblock",
+  "travel-starter",
   "not-sure",
 ] as const;
 export type ContactService = (typeof CONTACT_SERVICES)[number];
