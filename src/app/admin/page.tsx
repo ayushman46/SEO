@@ -8,6 +8,8 @@ import { listLeads, type LeadRow } from "@/lib/db/leads";
 import { getAdminMetrics, type AdminMetrics } from "@/lib/db/stats";
 import { formatPrice } from "@/lib/quote/catalog";
 import { isAuthorizedAdmin } from "@/lib/security/admin-auth";
+import { getLeadSinkStatus } from "@/lib/sinks/status";
+import { LeadDeliveryStatus } from "./LeadDeliveryStatus";
 
 /*
  * /admin — protected by HTTP Basic auth in src/proxy.ts and re-checked here.
@@ -90,12 +92,18 @@ async function AdminContent() {
   const requestHeaders = await headers();
   if (!(await isAuthorizedAdmin(requestHeaders.get("authorization")))) notFound();
 
+  const deliveryStatus = <LeadDeliveryStatus status={getLeadSinkStatus()} />;
+
   if (!isDbConfigured()) {
     return (
+      <>
+      {deliveryStatus}
       <p role="status" className="mt-6 rounded border border-current/20 p-4 text-sm">
         <strong>DATABASE_URL not configured.</strong> Audits still run, but leads and contact submissions are only
-        written to the server log. Set <code>DATABASE_URL</code> and run <code>npm run db:migrate</code>.
+        written to the server log (and to the lead webhook or email, when configured). Set <code>DATABASE_URL</code>{" "}
+        and run <code>npm run db:migrate</code>.
       </p>
+      </>
     );
   }
 
@@ -107,14 +115,18 @@ async function AdminContent() {
   } catch (error) {
     console.error(`[admin] database query failed: ${error instanceof Error ? error.message : "unknown error"}`);
     return (
+      <>
+      {deliveryStatus}
       <p role="alert" className="mt-6 rounded border border-current/20 p-4 text-sm">
         Could not load data from the database. Check the connection and that migrations have been applied.
       </p>
+      </>
     );
   }
 
   return (
     <>
+      {deliveryStatus}
       <section aria-labelledby="metrics-heading" className="mt-8">
         <h2 id="metrics-heading" className="sr-only">
           Metrics

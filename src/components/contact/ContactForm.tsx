@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitContact } from "@/app/actions/contact";
+import { buildFallbackLinks, type ContactFallback } from "@/app/actions/contact-fallback";
 // type-only: keeps zod out of the client bundle
 import type {
   ContactField,
@@ -169,6 +170,45 @@ function useStoredQuote(): StoredQuote | null {
   return useMemo(() => parseStoredQuote(raw), [raw]);
 }
 
+// Inlined at build time. With neither set, the form behaves exactly as before (no fallback panel).
+const FALLBACK_CONFIG = {
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
+};
+
+/**
+ * Shown when no delivery sink confirmed the message (state.unconfirmed): WhatsApp and/or email
+ * links prefilled with what the visitor wrote, so the enquiry or order cannot be lost.
+ */
+function DeliveryFallback({ fallback }: { fallback: ContactFallback }) {
+  const links = buildFallbackLinks(fallback, FALLBACK_CONFIG);
+  if (!links.whatsapp && !links.mailto) return null;
+  const channels =
+    links.whatsapp && links.mailto ? "on WhatsApp or by email" : links.whatsapp ? "on WhatsApp" : "by email";
+  return (
+    <div className="mt-8 rounded-control bg-paper p-5 shadow-[inset_0_0_0_1px_var(--color-line-strong)]">
+      <p className="text-[0.9375rem] font-medium text-ink">To make sure this reaches us, also send it {channels}:</p>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        {links.whatsapp ? (
+          <a
+            href={links.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass({ variant: "secondary" })}
+          >
+            Send on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : null}
+        {links.mailto ? (
+          <a href={links.mailto} className={buttonClass({ variant: "secondary" })}>
+            Send by email
+          </a>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 /** "What happens next" after a successful send. */
 function NextSteps({
   steps,
@@ -273,6 +313,7 @@ export function ContactForm({ honeypotName }: { honeypotName: string }) {
           <p className="mt-4 max-w-lg text-[1.0625rem] leading-relaxed text-pretty text-muted">
             <PlaceholderText value={sentWithQuote ? contactForm.successWithQuote.body : contactForm.success.body} />
           </p>
+          {state.unconfirmed ? <DeliveryFallback fallback={state.unconfirmed} /> : null}
           {/* the generic steps are already beside the form; repeat steps only when they differ (quote sent) */}
           {sentWithQuote ? <NextSteps steps={contactQuoteCopy.nextSteps} /> : null}
           {/* a buyer who just sent a quote from their report has already run the audit (R7 #11) */}

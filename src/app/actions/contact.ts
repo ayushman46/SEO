@@ -8,6 +8,8 @@ import { formatPrice } from "@/lib/quote/catalog";
 import { verifyOrder } from "@/lib/quote/verify";
 import { rateLimitByIp } from "@/lib/security/rate-limit";
 import { getClientIp, hashIp } from "@/lib/security/request";
+import { sendLeadWebhook } from "@/lib/sinks/webhook";
+import { buildFallbackText } from "./contact-fallback";
 import {
   CONTACT_FIELDS,
   isHoneypotTripped,
@@ -100,6 +102,19 @@ function quoteLines(quote: StoredQuote | null, attachment: ContactAttachment): s
   return lines;
 }
 
+/** Short quote/audit lines for the visitor's WhatsApp / email fallback (no internal check notes). */
+function fallbackExtraLines(quote: StoredQuote | null, attachment: ContactAttachment): string[] {
+  const lines: string[] = [];
+  if (attachment.auditUrl) lines.push(`Audit: ${attachment.auditUrl}`);
+  if (!quote || quote.malformed || quote.currency === null) return lines;
+  const currency = quote.currency;
+  const items = quote.items.map((item) => item.label).join(", ");
+  lines.push(
+    `Quote (${currency}): ${quote.fixed ? "" : "from "}${formatPrice(quote.catalogTotal, currency)}${items ? ` for ${items}` : ""}`,
+  );
+  return lines;
+}
+
 /**
  * Contact form server action, for `useActionState(submitContact, null)`.
  * Field names: see CONTACT_FIELDS in ./contact-schema (plus the empty honeypot CONTACT_HONEYPOT_FIELD),
@@ -156,10 +171,13 @@ export async function submitContact(
   }
 
   // The visitor is told the message arrived either way (R7 finding 1: returning ok:false before a
-  // sink is configured would reject every enquiry); a production error log makes the gap visible.
+  // sink is configured would reject every enquiry). Email and the lead webhook are awaited (in
+  // parallel; 8 s / 5 s timeouts) so the form can offer WhatsApp / email when nothing confirmed it,
+  // and a production error log makes the gap visible.
   const kind = quote && !quote.malformed ? "order request" : "enquiry";
-  after(async () => {
-    const emailed = await notifyTeam(
+  const attachmentLines = quoteLines(quote, attachment);
+  const [emailed, webhooked] = await Promise.all([
+    notifyTeam(
       `New noticr ${kind}: ${data.name} (${data.service})`,
       [
         `Name: ${data.name}`,
@@ -169,13 +187,41 @@ export async function submitContact(
         `Service: ${data.service}`,
         `Budget: ${data.budget ?? "-"}`,
         `Stored in database: ${stored ? "yes" : "no"}`,
-        ...quoteLines(quote, attachment),
+        ...attachmentLines,
         "",
         data.message,
       ].join("\n"),
-    );
-    reportUndeliveredSubmission("actions/contact", kind, { stored, emailed });
-  });
+    ),
+    // No IP (raw or hashed) and no user agent: the webhook leaves our infrastructure.
+    sendLeadWebhook(kind === "order request" ? "order" : "contact", {
+      name: data.name,
+      email: data.email,
+      company: data.company ?? null,
+      website: data.website ?? null,
+      service: data.service,
+      budget: data.budget ?? null,
+      message: data.message,
+      auditId: attachment.auditId,
+      auditUrl: attachment.auditUrl,
+      storedInDatabase: stored,
+      ...(quote ? { quote, quoteSummary: attachmentLines.join("\n") } : {}),
+    }),
+  ]);
+  after(() => reportUndeliveredSubmission("actions/contact", kind, { stored, emailed, webhooked }));
 
-  return { ok: true, message: SUCCESS_MESSAGE };
+  if (stored || emailed || webhooked) return { ok: true, message: SUCCESS_MESSAGE };
+  return {
+    ok: true,
+    message: SUCCESS_MESSAGE,
+    unconfirmed: buildFallbackText({
+      kind,
+      name: data.name,
+      email: data.email,
+      company: data.company,
+      website: data.website,
+      service: data.service,
+      message: data.message,
+      extraLines: fallbackExtraLines(quote, attachment),
+    }),
+  };
 }
