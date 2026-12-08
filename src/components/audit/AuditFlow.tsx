@@ -35,6 +35,7 @@ import { RequestLink } from "./quote/QuoteParts";
 import { ScoreSummary } from "./ScoreSummary";
 import { scrollToElement } from "@/components/scroll/smooth";
 import { topFixes } from "./verdict";
+import { VisibilityCheck } from "./VisibilityCheck";
 
 /** The API allows ~60 s; give the network a little headroom before calling it a timeout. */
 const CLIENT_TIMEOUT_MS = 75_000;
@@ -408,6 +409,8 @@ function Report({
                 onRestart={onRestart}
               />
             )}
+
+            <VisibilityCheck siteUrl={partial.finalUrl} className="mt-16 sm:mt-20" />
 
             <NextSteps headingId={`${headingId}-next`} onReset={onReset} />
             <FixTray id={`${headingId}-fixlist`} />
