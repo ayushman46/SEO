@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
+import { NavBackdrop } from "./NavBackdrop";
 import { NavLink } from "./NavLink";
 
 const AUDIT_HREF = "/audit";
@@ -16,6 +17,9 @@ const CONTACT_HREF = "/contact";
  * No sign-in in v1: the right side is Contact + the Free audit CTA.
  * After the hero it settles (rises a few px, the pill paper tightens, its shadow
  * deepens): CSS scroll-driven, compositor-only, off under reduced motion.
+ * Once the page scrolls, a solid white bar (NavBackdrop) fades in behind the pills,
+ * so page content never shows through the gaps between them; at the top of the
+ * page the floating-pill look is unchanged.
  */
 export function Nav() {
   const audit = site.nav.find((l) => l.href === AUDIT_HREF) ?? { label: "Free audit", href: AUDIT_HREF };
@@ -32,6 +36,7 @@ export function Nav() {
 
   return (
     <header className="pointer-events-none sticky top-0 z-50 h-(--nav-h)">
+      <NavBackdrop />
       <Container size="wide" className="nav-settle flex h-full items-center justify-between gap-3">
         <div className="pointer-events-auto relative isolate flex items-center gap-1 rounded-pill py-1.5 pr-1.5 pl-3.5">
           {/* The pill paper is its own layer, so scroll can tighten it (scale) without resampling text (T025). */}

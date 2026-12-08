@@ -61,9 +61,16 @@ export function HeroCollage() {
   const sky = skyProps();
 
   return (
-    <div className="hero-depth-scope relative isolate -mt-(--nav-h) h-(--hero-h) overflow-clip [--hero-h:clamp(27rem,68svh,44rem)]">
-      {/* Sky paper with torn bottom edge */}
-      <div className="absolute inset-0" style={{ clipPath: bottomTear }}>
+    // Below md the band is capped near a third of the screen (about 34svh), so the headline,
+    // the URL field and its button share the first phone screen (375x812) with the collage.
+    // From md the tall v1.1 band is unchanged.
+    <div className="hero-depth-scope relative isolate -mt-(--nav-h) h-(--hero-h) overflow-clip [--hero-h:clamp(14rem,34svh,17.5rem)] md:[--hero-h:clamp(27rem,68svh,44rem)]">
+      {/* Sky paper with torn bottom edge. The sky-blue wash under the photo is the
+          placeholder: the band is never blank (or white) while the photo decodes. */}
+      <div
+        className="absolute inset-0 bg-[#6f9fd8] bg-linear-to-b from-[#3f74bd] via-[#7eaee3] to-[#c9dcf1]"
+        style={{ clipPath: bottomTear }}
+      >
         <Parallax speed={-0.07} className="absolute inset-x-0 -top-[10%] -bottom-[10%]">
           <picture>
             <source
@@ -92,6 +99,7 @@ export function HeroCollage() {
           width={640}
           height={640}
           sizes="(min-width: 1024px) 100px, 64px"
+          loading="eager"
           className="h-auto w-full opacity-90 drop-shadow-[0_6px_14px_rgb(10_30_70/0.25)]"
         />
       </Parallax>
@@ -101,11 +109,12 @@ export function HeroCollage() {
         speed={0.1}
         className="absolute bottom-[16%] left-[5%] hidden w-[clamp(7rem,12vw,11.5rem)] md:block lg:left-[9%]"
       >
-        <TornFrame seed={33} rotate={-5} shadow="float" className="aspect-[760/923]">
+        <TornFrame seed={33} rotate={-5} shadow="float" className="aspect-[760/923]" innerClassName="bg-[#d9d4c8]">
           <Image
             src="/images/marble-youth.webp"
             alt=""
             fill
+            loading="eager"
             sizes="190px"
             className="object-cover"
           />
@@ -123,12 +132,14 @@ export function HeroCollage() {
           rimWidth={2.4}
           shadow="float"
           className="aspect-[2.15/1]"
+          innerClassName="bg-[#5b4a32]"
         >
           <Image
             src="/images/eye.webp"
             alt="The painted eyes of Leonardo da Vinci's Mona Lisa, looking out through a hole torn in a blue sky"
             fill
-            loading="eager"
+            preload
+            fetchPriority="high"
             sizes="(min-width: 854px) 816px, 96vw"
             className="scale-[1.06] object-cover object-[50%_42%]"
           />
@@ -153,11 +164,12 @@ export function HeroCollage() {
         speed={-0.12}
         className="absolute right-[3%] bottom-[11%] w-[clamp(8.5rem,24vw,18rem)] sm:right-[6%] sm:bottom-[13%] lg:right-[11%]"
       >
-        <TornFrame seed={44} rotate={4} shadow="float" className="aspect-[720/460]">
+        <TornFrame seed={44} rotate={4} shadow="float" className="aspect-[720/460]" innerClassName="bg-[#cbb796]">
           <Image
             src="/images/hands.webp"
             alt=""
             fill
+            loading="eager"
             sizes="(min-width: 1200px) 288px, (max-width: 566px) 136px, 24vw"
             className="object-cover"
           />

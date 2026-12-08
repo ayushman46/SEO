@@ -26,7 +26,7 @@ import {
   pricingOrderSteps,
   pricingRateCardHeader,
 } from "@/content/pricing";
-import { aboutClosing, aboutPage, aboutSections } from "@/content/about";
+import { aboutClosing, aboutFounder, aboutPage, aboutSections } from "@/content/about";
 import { contactForm, contactNextSteps, contactPage, contactQuoteCopy, contactServiceOptions } from "@/content/contact";
 import { QUOTE_TEXT } from "@/lib/quote/quote";
 import {
@@ -113,6 +113,7 @@ const allCopy = JSON.stringify({
   currencyLabels,
   aboutPage,
   aboutSections,
+  aboutFounder,
   contactPage,
   contactForm,
   contactNextSteps,
@@ -460,15 +461,28 @@ describe("content rules", () => {
     expect(contactNextSteps.steps[1].body).toContain("We reply within two working days");
   });
 
-  it("names no person, address, company registration or public email", () => {
+  it("names only the founder: no address, company registration or public email", () => {
     expect(site.contactEmail).toBe("");
     // The only address allowed is the contact form's example input placeholder.
     expect(allCopy.replaceAll("you@company.com", "")).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(aboutSections.map((x) => x.title)).not.toContain("Who is behind noticr");
-    expect(founderName).toBe("");
+    // "Who runs noticr" on /about names the founder, and the Organization carries him as a Person.
+    expect(founderName).toBe("Ayushman Chakraborty");
+    expect(aboutFounder.title).toBe("Who runs noticr");
+    expect(aboutFounder.body).toBe(
+      "noticr is run by Ayushman Chakraborty, a full-stack and AI engineer based in Bengaluru, India.",
+    );
+    expect(aboutFounder.profiles.map((p) => p.href)).toEqual([
+      "https://www.linkedin.com/in/ayushmanchakraborty",
+      "https://github.com/ayushman46",
+    ]);
     const org = organizationLd();
     expect(org).not.toHaveProperty("email");
-    expect(org).not.toHaveProperty("founder");
+    expect(org.founder).toMatchObject({
+      "@type": "Person",
+      name: "Ayushman Chakraborty",
+      sameAs: ["https://www.linkedin.com/in/ayushmanchakraborty", "https://github.com/ayushman46"],
+    });
     expect(JSON.stringify(org.contactPoint)).not.toContain("email");
     const privacyText = privacy.sections.flatMap((x) => x.body).join(" ");
     expect(privacyText).toContain(

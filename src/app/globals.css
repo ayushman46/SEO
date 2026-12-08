@@ -195,7 +195,7 @@
    from lg they keep out of the max-w-2xl column (left margin and right side only). The mask sits on a static
    wrapper; only the children's opacity animates. */
 .night-stars {
-  --night-pad: 7rem;
+  --night-pad: 5rem;
   mask-image: linear-gradient(
     to bottom,
     #000 0,
@@ -207,7 +207,7 @@
 }
 @media (min-width: 40rem) {
   .night-stars {
-    --night-pad: 10rem;
+    --night-pad: 7rem;
   }
 }
 @media (min-width: 64rem) {
@@ -408,12 +408,25 @@ html.lenis {
 }
 
 /* Reveal fallback (no scroll-driven animations): only elements the script marks
-   as pending (below the fold, motion allowed) start hidden, so no-JS and
-   reduced-motion users always see content. */
+   as pending (below the fold, motion allowed) are dimmed, so no-JS and
+   reduced-motion users always see content. Reveals only enhance: a pending
+   element is never invisible (opacity floor --reveal-floor, 0.6), and a CSS
+   failsafe brings it to full strength by itself after a few seconds even if
+   the observer never fires. On touch screens (no hover) reveals move only and
+   never dim: the mobile ghosting and blank-page reports came from there. */
+:root {
+  --reveal-floor: 0.6;
+}
+@media (hover: none) {
+  :root {
+    --reveal-floor: 1;
+  }
+}
 [data-reveal="pending"]:not([data-reveal-stagger]),
 [data-reveal="pending"][data-reveal-stagger] > * {
-  opacity: 0;
+  opacity: var(--reveal-floor);
   transform: translateY(10px);
+  animation: reveal-failsafe 1ms linear 6s forwards;
 }
 [data-reveal="pending"][data-reveal-variant="settle"] {
   transform: translateY(14px) rotate(-0.6deg) scale(0.99);
@@ -439,8 +452,14 @@ html.lenis {
 
 @keyframes reveal-rise {
   from {
-    opacity: 0;
+    opacity: var(--reveal-floor, 0.6);
     transform: translateY(12px);
+  }
+}
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes nav-settle {
@@ -466,6 +485,32 @@ html.lenis {
 @keyframes progress-grow {
   to {
     transform: scaleX(1);
+  }
+}
+
+/* Nav backdrop bar (site/NavBackdrop): hidden at the top of the page (floating pills),
+   a solid paper-white bar with a hairline once the page has scrolled, so content never
+   shows between the pills. Solid, not blurred: no backdrop-filter (T011). While shown
+   it also takes the pointer, so a tap on the bar never lands on the content beneath. */
+.nav-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow:
+    0 1px 0 var(--color-line),
+    0 10px 24px -18px rgb(18 30 60 / 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-paper);
+}
+header[data-scrolled] > .nav-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-backdrop {
+    transition: none;
   }
 }
 

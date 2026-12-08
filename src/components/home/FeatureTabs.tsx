@@ -256,7 +256,7 @@ export function FeatureTabs() {
   });
 
   return (
-    <section aria-labelledby="features-title" className="relative overflow-clip py-24 sm:py-32">
+    <section aria-labelledby="features-title" className="relative overflow-clip py-16 sm:py-22">
       <Container>
         <h2 id="features-title" className="sr-only">
           What the audit checks

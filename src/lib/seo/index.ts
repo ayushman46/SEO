@@ -22,6 +22,7 @@ export {
   stripPlaceholders,
   isPlaceholder,
   founderName,
+  founderLd,
   LOGO,
   serializeJsonLd,
   sameAsProfiles,
