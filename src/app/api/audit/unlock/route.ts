@@ -7,6 +7,7 @@ import { jsonError, jsonOk, readJsonBody } from "@/lib/security/http";
 import { rateLimitByIp } from "@/lib/security/rate-limit";
 import { getClientIp, getUserAgent, hashIp } from "@/lib/security/request";
 import { unseal } from "@/lib/security/seal";
+import { sendLeadWebhook } from "@/lib/sinks/webhook";
 
 // See ../route.ts: with cacheComponents only maxDuration is allowed as segment config.
 export const maxDuration = 15;
@@ -85,20 +86,38 @@ export async function POST(request: Request): Promise<Response> {
     console.error(`[api/audit/unlock] could not store lead: ${error instanceof Error ? error.message : "unknown error"}`);
   }
 
+  // The report is returned right away; email and the lead webhook run after the response.
   after(async () => {
-    const emailed = await notifyTeam(
-      `New noticr lead: ${result.hostname}`,
-      [
-        `Email: ${email}`,
-        `Site: ${result.finalUrl}`,
-        `Overall score: ${result.scores.overall}/100 (SEO ${result.scores.seo}, GEO ${result.scores.geo}, Performance ${result.scores.performance ?? "n/a"})`,
-        `Issues: ${result.issues.length}`,
-        `Audit id: ${result.id}`,
-        `Stored in database: ${stored ? "yes" : "no"}`,
-      ].join("\n"),
-    );
-    // R7 finding 1: a lead that was neither stored nor emailed shows up as a production error.
-    reportUndeliveredSubmission("api/audit/unlock", "lead", { stored, emailed });
+    const [emailed, webhooked] = await Promise.all([
+      notifyTeam(
+        `New noticr lead: ${result.hostname}`,
+        [
+          `Email: ${email}`,
+          `Site: ${result.finalUrl}`,
+          `Overall score: ${result.scores.overall}/100 (SEO ${result.scores.seo}, GEO ${result.scores.geo}, Performance ${result.scores.performance ?? "n/a"})`,
+          `Issues: ${result.issues.length}`,
+          `Audit id: ${result.id}`,
+          `Stored in database: ${stored ? "yes" : "no"}`,
+        ].join("\n"),
+      ),
+      // No IP (raw or hashed) and no user agent: the webhook leaves our infrastructure.
+      sendLeadWebhook("audit-lead", {
+        email,
+        url: result.finalUrl,
+        hostname: result.hostname,
+        auditId: result.id,
+        overallScore: result.scores.overall,
+        seoScore: result.scores.seo,
+        geoScore: result.scores.geo,
+        performanceScore: result.scores.performance ?? null,
+        issueCount: result.issues.length,
+        source: "free_audit",
+        consent: true,
+        storedInDatabase: stored,
+      }),
+    ]);
+    // R7 finding 1: a lead that reached no sink shows up as a production error.
+    reportUndeliveredSubmission("api/audit/unlock", "lead", { stored, emailed, webhooked });
   });
 
   return jsonOk({ result });

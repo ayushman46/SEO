@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_ORDER_ITEMS, QUOTE_CURRENCIES, type QuoteCurrency } from "@/lib/quote/catalog";
+import type { ContactFallback } from "./contact-fallback";
 
 /**
  * Contact form schema + state types. Shared by the server action (src/app/actions/contact.ts),
@@ -103,7 +104,17 @@ export type ContactInput = z.output<typeof contactSchema>;
 export type ContactFieldErrors = Partial<Record<ContactField, string[]>>;
 
 export type ContactFormState =
-  | { ok: true; message: string }
+  | {
+      ok: true;
+      message: string;
+      /**
+       * Set only when NO delivery sink (database, email, lead webhook) confirmed the submission.
+       * The visitor is still told it was sent (R7 finding 1); the form offers WhatsApp / email
+       * links prefilled with this text when NEXT_PUBLIC_WHATSAPP_NUMBER / NEXT_PUBLIC_CONTACT_EMAIL
+       * are set. Never set on the honeypot path.
+       */
+      unconfirmed?: ContactFallback;
+    }
   | {
       ok: false;
       message: string;

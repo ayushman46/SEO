@@ -88,28 +88,31 @@ export async function notifyTeam(subject: string, text: string): Promise<boolean
 }
 
 /**
- * R7 finding 1: a submission (contact message, order, lead) that was neither stored in the
- * database nor emailed exists only in the short-lived runtime log, while the visitor was told it
- * arrived. In production this writes ONE console.error (shown as an error in Vercel's runtime
- * logs) naming the missing variables. Names only, never values. Silent outside production and
- * whenever at least one sink worked.
+ * R7 finding 1: a submission (contact message, order, lead) that was not stored in the database,
+ * not emailed and not accepted by the lead webhook exists only in the short-lived runtime log,
+ * while the visitor was told it arrived. In production this writes ONE console.error (shown as an
+ * error in Vercel's runtime logs) naming the missing variables. Names only, never values. Silent
+ * outside production and whenever at least one sink worked.
  */
 export function reportUndeliveredSubmission(
   source: string,
   what: string,
-  outcome: { stored: boolean; emailed: boolean },
+  outcome: { stored: boolean; emailed: boolean; webhooked?: boolean },
 ): void {
-  if (outcome.stored || outcome.emailed || !isProduction()) return;
+  if (outcome.stored || outcome.emailed || outcome.webhooked || !isProduction()) return;
   const env = getServerEnv();
-  const missing = (["DATABASE_URL", "RESEND_API_KEY", "CONTACT_NOTIFY_EMAIL"] as const).filter((k) => !env[k]);
+  const missing: string[] = (["DATABASE_URL", "RESEND_API_KEY", "CONTACT_NOTIFY_EMAIL"] as const).filter((k) => !env[k]);
+  const webhookSet = (process.env.LEAD_WEBHOOK_URL ?? "").trim() !== "";
+  if (!webhookSet) missing.push("LEAD_WEBHOOK_URL");
   const problems: string[] = [];
   if (missing.length > 0) problems.push(`not set: ${missing.join(", ")}`);
   if (env.DATABASE_URL) problems.push("the database insert failed");
   if (env.RESEND_API_KEY && env.CONTACT_NOTIFY_EMAIL) {
     problems.push(`the email send failed${env.MAIL_FROM ? "" : " (MAIL_FROM not set: the default sender only delivers to the Resend account owner)"}`);
   }
+  if (webhookSet) problems.push("the lead webhook failed (or LEAD_WEBHOOK_URL is not https)");
   console.error(
-    `[${oneLine(source, 60)}] UNDELIVERED ${oneLine(what, 40)}: not stored and not emailed; it exists only in the log line above. ` +
-      `${problems.join("; ")}. Set DATABASE_URL (then npm run db:migrate) and/or RESEND_API_KEY + CONTACT_NOTIFY_EMAIL + MAIL_FROM in Vercel.`,
+    `[${oneLine(source, 60)}] UNDELIVERED ${oneLine(what, 40)}: not stored, not emailed and not sent to the webhook; it exists only in the log line above. ` +
+      `${problems.join("; ")}. Set DATABASE_URL (then npm run db:migrate), RESEND_API_KEY + CONTACT_NOTIFY_EMAIL + MAIL_FROM, and/or LEAD_WEBHOOK_URL (docs/LEAD_WEBHOOK.md) in Vercel.`,
   );
 }

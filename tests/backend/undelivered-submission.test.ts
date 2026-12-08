@@ -86,6 +86,26 @@ describe("reportUndeliveredSubmission", () => {
   });
 });
 
+describe("reportUndeliveredSubmission and the lead webhook", () => {
+  it("is silent when only the webhook worked, and names LEAD_WEBHOOK_URL when it is missing", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("LEAD_WEBHOOK_URL", "");
+    reportUndeliveredSubmission("x", "lead", { stored: false, emailed: false, webhooked: true });
+    expect(errors).not.toHaveBeenCalled();
+    reportUndeliveredSubmission("x", "lead", { stored: false, emailed: false, webhooked: false });
+    expect(errorText()).toContain("LEAD_WEBHOOK_URL");
+    expect(errorText()).toContain("docs/LEAD_WEBHOOK.md");
+  });
+
+  it("says the webhook failed (never its URL) when it is set", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("LEAD_WEBHOOK_URL", "https://hooks.example.com/exec?token=tok-secret");
+    reportUndeliveredSubmission("x", "lead", { stored: false, emailed: false, webhooked: false });
+    expect(errorText()).toContain("the lead webhook failed");
+    expect(errorText()).not.toContain("tok-secret");
+  });
+});
+
 describe("notifyTeam reports whether the email was delivered", () => {
   it("false without a recipient (console only)", async () => {
     await expect(notifyTeam("s", "t")).resolves.toBe(false);
