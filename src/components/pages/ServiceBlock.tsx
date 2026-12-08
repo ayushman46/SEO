@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PlaceholderText } from "@/components/ui/PlaceholderText";
 import { PriceText, QualifiedPriceText } from "./PriceText";
+import { PayNow } from "@/components/pay/PayNow";
 
 /**
  * One service on /services (T026): no card chrome and no icon tile; a ruled block
@@ -38,6 +39,7 @@ export function ServiceBlock({ service, index }: { service: Service; index: numb
             <QualifiedPriceText value={service.priceFrom} className="mt-1 block text-[0.9375rem] font-medium text-ink-2" />
           )}
         </p>
+        <PayNow slug={service.slug} price={service.priceFrom} label={service.name} className="mt-6" />
         <div className="mt-6">
           <Button href={`/contact?service=${service.slug}`} variant="secondary">
             {serviceCardCta.label}

@@ -4,6 +4,8 @@ import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
 import { PlaceholderText } from "@/components/ui/PlaceholderText";
 import { PriceText } from "./PriceText";
+import { PayNow } from "@/components/pay/PayNow";
+import { slugFromHref } from "@/lib/pay";
 
 function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -101,7 +103,8 @@ export function PricingCard({
       ) : null}
       </div>
 
-      <div className="mt-auto pt-7 md:mt-0 md:self-end">
+      <div className="mt-auto grid gap-4 pt-7 md:mt-0 md:self-end">
+        <PayNow slug={slugFromHref(tier.cta.href)} price={tier.price} label={tier.name} />
         <Button href={tier.cta.href} variant="link" icon="arrow-right">
           {tier.cta.label}
           <span className="sr-only">: {tier.name}</span>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Footer } from "./Footer";
 import { Nav } from "./Nav";
+import { WhatsAppButton } from "./WhatsAppButton";
 
 /**
  * Marketing chrome: skip link, floating Nav, the single <main id="main"> landmark
@@ -17,6 +18,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <WhatsAppButton />
     </>
   );
 }
