@@ -59,7 +59,7 @@ export const privacy = {
     {
       heading: "Who processes your data",
       body: [
-        "We use a small number of service providers to run noticr: our hosting provider (Vercel), which also provides our cookie-free analytics and server logs; if we send email notifications, our email provider; if we add a database, our database provider; Google PageSpeed Insights for performance checks; and NVIDIA's hosted model API for the AI reading of audited public pages (it receives page text only, never visitor data).",
+        "We use a small number of service providers to run noticr: our hosting provider (Vercel), which also provides our cookie-free analytics and server logs; if we send email notifications, our email provider; if we add a database, our database provider; Google PageSpeed Insights for performance checks; NVIDIA's hosted model API for the AI reading of audited public pages (it receives page text only, never visitor data); if we enable it, the Brave Search API for the optional \"Who shows up instead of you\" check (it receives only the search phrase you type, never your email or IP address); and, if we enable it, a form-to-spreadsheet service (such as Google Sheets through a Google Apps Script web app) that receives the contact messages, orders and report emails you submit, so they reach us reliably. Payments, when offered, are taken on our payment provider's hosted checkout (Razorpay); we never see or store your card or bank details.",
         "We do not sell your personal data and we do not share it with anyone for their own marketing.",
       ],
     },
