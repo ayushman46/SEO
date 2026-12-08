@@ -1,3 +1,4 @@
+import { aboutFounder } from "@/content/about";
 import { contentUpdated, site } from "@/content/site";
 import type { FaqItem, PriceExtra, PricingTier, Service } from "@/content/types";
 import { absoluteUrl, siteUrl } from "./metadata";
@@ -21,8 +22,22 @@ export const websiteId = () => `${siteUrl()}/#website`;
  */
 export const sameAsProfiles: string[] = [];
 
-/** A real founder name publishes a founder Person node. Intentionally empty: no person is named on the site. */
-export const founderName: string = "";
+/** A real founder name publishes a founder Person node (named on /about, "Who runs noticr"). */
+export const founderName: string = aboutFounder.name;
+
+/** The founder Person node: name, role, city and his own public profiles (the same links /about shows). */
+export function founderLd(): JsonLdNode {
+  return {
+    "@type": "Person",
+    "@id": `${absoluteUrl("/about")}#founder`,
+    name: founderName,
+    jobTitle: aboutFounder.jobTitle,
+    url: `${absoluteUrl("/about")}#who-runs-noticr`,
+    address: { "@type": "PostalAddress", addressLocality: aboutFounder.locality, addressCountry: aboutFounder.country },
+    sameAs: aboutFounder.profiles.map((p) => p.href),
+    worksFor: { "@id": organizationId() },
+  };
+}
 
 /** Square brand logo served from public/logo.png (512×512). */
 export const LOGO = { path: "/logo.png", width: 512, height: 512 } as const;
@@ -68,7 +83,7 @@ export function organizationLd(): JsonLdNode {
   };
   if (email) node.email = email;
   if (sameAsProfiles.length > 0) node.sameAs = sameAsProfiles;
-  if (founderName && !isPlaceholder(founderName)) node.founder = { "@type": "Person", name: founderName };
+  if (founderName && !isPlaceholder(founderName)) node.founder = founderLd();
   return node;
 }
 

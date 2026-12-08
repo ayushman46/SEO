@@ -26,6 +26,24 @@ export const aboutSections: { title: string; body: string }[] = [
   },
 ];
 
+/**
+ * "Who runs noticr" on /about: the one person behind the studio, with his own public
+ * profiles (rendered with rel="me"). The same facts feed the Organization's founder
+ * Person in JSON-LD (lib/seo/jsonld). Facts only: no clients, numbers or testimonials.
+ */
+export const aboutFounder = {
+  title: "Who runs noticr",
+  name: "Ayushman Chakraborty",
+  jobTitle: "Full-stack and AI engineer",
+  locality: "Bengaluru",
+  country: "IN",
+  body: "noticr is run by Ayushman Chakraborty, a full-stack and AI engineer based in Bengaluru, India.",
+  profiles: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/ayushmanchakraborty" },
+    { label: "GitHub", href: "https://github.com/ayushman46" },
+  ],
+} as const;
+
 /** Closing call to action on /about (added by frontend-designer for T006; content-seo may refine). */
 export const aboutClosing = {
   title: "See how your site looks to search and AI.",

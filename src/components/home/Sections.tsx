@@ -29,7 +29,7 @@ const problemSource = homeContent.homeProblemSource;
 
 export function ProofAndEngines() {
   return (
-    <section aria-label={enginesHeading} className="pt-20 pb-6 sm:pt-28">
+    <section aria-label={enginesHeading} className="pt-14 pb-4 sm:pt-20">
       <Container>
         <div className="flex items-center gap-4 sm:gap-6">
           <span aria-hidden className="h-px min-w-6 flex-1 bg-line-strong" />
@@ -44,7 +44,7 @@ export function ProofAndEngines() {
           marquee="always"
           engines={site.enginesTracked}
           disclaimer={enginesDisclaimer}
-          className="mt-14"
+          className="mt-10"
         />
       </Container>
     </section>
@@ -56,9 +56,9 @@ export function ProofAndEngines() {
 export function Problem() {
   const { problem } = home;
   return (
-    <section aria-labelledby="problem-title" className="relative mt-20 sm:mt-28">
+    <section aria-labelledby="problem-title" className="relative mt-14 sm:mt-20">
       <SectionTear color="var(--color-paper)" seed={4} grain />
-      <div className="paper-grain bg-paper py-20 sm:py-28">
+      <div className="paper-grain bg-paper py-14 sm:py-20">
         <Container className="grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <Reveal className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading
@@ -111,10 +111,10 @@ export function Problem() {
 export function HowItWorks() {
   const { howItWorks } = home;
   return (
-    <section aria-labelledby="how-title" className="py-24 sm:py-32">
+    <section aria-labelledby="how-title" className="py-16 sm:py-22">
       <Container>
         <SectionHeading id="how-title" kicker={howItWorks.kicker} title={howItWorks.title} align="center" />
-        <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
+        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {howItWorks.steps.map((step, i) => (
             <li key={step.title}>
               <Reveal delay={i * 120}>
@@ -186,7 +186,7 @@ export function ServicesTeaser() {
   return (
     <section aria-labelledby="services-title" className="relative">
       <SectionTear color="var(--color-paper)" seed={15} grain />
-      <div className="paper-grain bg-paper py-20 sm:py-28">
+      <div className="paper-grain bg-paper py-14 sm:py-20">
         <Container>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading
@@ -200,7 +200,7 @@ export function ServicesTeaser() {
               All services
             </Button>
           </div>
-          <ul className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <ul className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {services.map((service, i) => (
               <li key={service.slug}>
                 <Reveal delay={(i % 4) * 90} className="h-full">
@@ -240,7 +240,7 @@ export function ServicesTeaser() {
 export function PricingTeaser() {
   const { pricingTeaser } = home;
   return (
-    <section aria-labelledby="pricing-title" className="py-24 sm:py-32">
+    <section aria-labelledby="pricing-title" className="py-16 sm:py-22">
       <Container className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-20">
         <SectionHeading
           id="pricing-title"
@@ -290,7 +290,7 @@ export function PricingTeaser() {
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="py-24 sm:py-32">
+    <section aria-labelledby="faq-title" className="py-16 sm:py-22">
       <Container className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
         <SectionHeading
           id="faq-title"

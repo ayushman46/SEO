@@ -8,7 +8,7 @@ import { AuditUrlForm } from "./AuditUrlForm";
 export function FinalCta() {
   const { finalCta } = home;
   return (
-    <section aria-labelledby="final-title" className="relative overflow-clip pt-20 pb-24 sm:pb-32">
+    <section aria-labelledby="final-title" className="relative overflow-clip pt-14 pb-16 sm:pb-22">
       <Container>
         <Reveal>
           <div className="relative mx-auto max-w-4xl rounded-panel bg-paper px-5 pt-24 pb-10 text-center shadow-[inset_0_0_0_1px_var(--color-line)] paper-grain sm:px-12 sm:pt-28 sm:pb-14">

@@ -19,7 +19,7 @@ export function SampleReport() {
   const copy = home.sampleReport;
   const r = sampleReport;
   return (
-    <section aria-labelledby="sample-title" className="relative overflow-clip py-24 sm:py-32">
+    <section aria-labelledby="sample-title" className="relative overflow-clip py-16 sm:py-22">
       <Container className="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-20">
         <SectionHeading id="sample-title" kicker={copy.kicker} title={copy.title} body={copy.body} measure="wide">
           <div className="mt-8 flex flex-wrap items-center gap-4">

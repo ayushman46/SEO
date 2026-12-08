@@ -131,7 +131,7 @@ export function NightSky() {
           </TornFrame>
         </Parallax>
 
-        <Container className="relative py-28 sm:py-40">
+        <Container className="relative py-20 sm:py-28">
           <div className="max-w-2xl">
             <p className="mb-5 inline-flex items-center gap-2.5 text-kicker font-semibold text-night-muted uppercase">
               <span aria-hidden className="h-px w-6 bg-night-muted/60" />
