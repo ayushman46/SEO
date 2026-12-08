@@ -38,6 +38,8 @@ export const site = {
         { label: "AI fact-check & fix", href: "/services#ai-fact-check" },
         { label: "Local AI visibility setup", href: "/services#local-ai-setup" },
         { label: "AI crawler unblock", href: "/services#ai-crawler-unblock" },
+        // The Travel visibility starter is sold on its own page (src/content/travel.ts).
+        { label: "For travel businesses", href: "/for-travel" },
       ],
     },
     {

@@ -182,6 +182,11 @@ const EXTRAS = [
     slug: "content-entity",
     description: "We rewrite the openings of your key pages so they answer questions directly and make your business details match everywhere.",
   },
+  {
+    slug: "travel-starter",
+    description:
+      "For a homestay, guesthouse, café or activity school: we tidy your Google Business Profile, add a guest FAQ page and make your facts match on up to 3 listing sites.",
+  },
 ] as const;
 
 function extra(slug: (typeof EXTRAS)[number]["slug"], price: string): PriceExtra {
@@ -244,6 +249,7 @@ export const pricingIndiaExtras = [
   extra("local-ai-setup", "₹3,999 per location"),
   extra("ai-crawler-unblock", "₹2,999"),
   extra("content-entity", "From ₹6,999"),
+  extra("travel-starter", "₹7,999"),
 ] satisfies PriceExtra[];
 
 /** Short notes under the rupee prices. Keep these honest; see docs/MARKET_RESEARCH.md. */

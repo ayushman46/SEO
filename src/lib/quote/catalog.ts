@@ -19,7 +19,8 @@ export type ServiceSlug =
   | "monitoring"
   | "ai-fact-check"
   | "local-ai-setup"
-  | "ai-crawler-unblock";
+  | "ai-crawler-unblock"
+  | "travel-starter";
 
 /**
  * "fixed": the published price is the price.
@@ -72,6 +73,7 @@ export type CatalogKey =
   | "ai-crawler-unblock"
   | "local-ai-setup"
   | "ai-fact-check"
+  | "travel-starter"
   | "monitoring";
 
 /** Order matters: quote lines are listed in this order. */
@@ -125,6 +127,19 @@ export const CATALOG: readonly CatalogItem[] = [
     label: "AI fact-check & fix",
     usd: { amount: 59, kind: "fixed" },
     inr: { amount: 3999, kind: "fixed" },
+    unit: "site",
+    quotable: true,
+  },
+  {
+    // A fixed package for travel and tourism businesses (/for-travel). No audit finding routes
+    // here (src/lib/quote/mapping.ts): it is ordered from the contact form, not from a quote.
+    key: "travel-starter",
+    serviceSlug: "travel-starter",
+    alsoMatches: [],
+    label: "Travel visibility starter",
+    usd: { amount: 99, kind: "fixed" },
+    inr: { amount: 7999, kind: "fixed" },
+    // one property and its website
     unit: "site",
     quotable: true,
   },
