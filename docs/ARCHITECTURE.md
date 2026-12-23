@@ -10,7 +10,7 @@ Next.js 16.4 (App Router, RSC, route handlers, server actions) · TypeScript str
 | `/audit` | page (client island for the audit flow), accepts `?url=` | frontend-designer |
 | `/services`, `/pricing`, `/about`, `/contact`, `/privacy`, `/terms` | static pages | frontend-designer (+ copy from content-seo) |
 | `/admin` | dynamic page, HTTP Basic auth via `src/proxy.ts`/middleware | architect-backend |
-| `/design-preview` | design system showcase, `noindex` | frontend-designer |
+| `/preview/night`, `/preview/blue` | unlisted comparison pages for the home page look, `noindex` | frontend-designer |
 | `POST /api/audit` | route handler, `maxDuration=60`, node runtime | architect-backend (calls audit-engine) |
 | `POST /api/audit/unlock` | route handler | architect-backend |
 | contact form | server action `src/app/actions/contact.ts` | architect-backend |

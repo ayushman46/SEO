@@ -1,7 +1,20 @@
 # noticr design system
 
+> **Night redesign (2026-12-22, founder request). This is the current look on every page; where the sections below disagree, this note wins.**
+>
+> - **Ground:** one near-black page (#0A0A0A) from top to bottom. No bands, no boxed panels on marketing pages, no grain outside the illustration. The report UI keeps hairline cards; a list inside it (issues, questions, key facts) is one panel with a line between rows, not a stack of cards.
+> - **Tokens:** the `@theme` palette in `globals.css` is still the light one; `html:not(:has([data-variant="blue"]))` swaps it for the night values, so `bg-white` is the page colour and `text-ink` is cream. Print puts the light values back.
+> - **Accent:** coral (`accent` #FF7D5C), only on the main action, links and one italic word in a headline. Labels on coral are dark.
+> - **Type:** Instrument Serif headings and Inter text. No uppercase kickers and no decorative numerals. Marketing headings are centred (`PageHero`, `SectionHeading align="center"`); document pages (methodology, bot, privacy, terms) are left-aligned with a contents list.
+> - **Lines:** `border-line` opens a list and separates its rows; `border-line-strong` outlines buttons and fields. Never two lines in a row.
+> - **Lists:** `PriceList`, `Accordion` and ruled rows sit in `max-w-3xl` (rows with a title column in `max-w-4xl`). Buttons are pills; ones that may wrap use half their height as the radius.
+> - **Illustration:** the pin, disc, fire and clouds under the home headline (`home/HeroScene`) are part of the brand. Simplify around it; do not remove it.
+> - **Home order:** hero with illustration, engines, what the audit checks, sample report, local businesses, pricing, FAQ, closing audit field.
+>
+> Everything below about collage, torn paper, white bands and the blue accent is history. `/preview/night` and `/preview/blue` are unlisted comparison pages.
+
 "Classical renaissance meets modern SaaS." Editorial serif, white paper, one electric blue, and surreal collages of sky,
-marble and painted fragments seen through torn paper. Theme: *being seen*. Live showcase: `/design-preview` (noindex).
+marble and painted fragments seen through torn paper. Theme: *being seen*.
 
 ## Tokens (`src/app/globals.css`, Tailwind v4 `@theme`)
 All colors are CSS variables (light mode only in v1; dark is a palette swap later).
@@ -15,7 +28,7 @@ All colors are CSS variables (light mode only in v1; dark is a palette swap late
 | Night | `night` #070B19, `night-2`, `night-3`, `night-ink` #F3F1EA, `night-muted` #B9BCCB, `night-line` | Dark "night sky" section only. |
 | Status | `critical`/`high`/`medium`/`low`/`pass` + `-soft` | Report UI only. Each text color is AA on its soft fill. |
 | Type | `font-serif` Instrument Serif 400 (+italic), `font-sans` Inter | `text-display-xl/lg/md/sm` are clamp() with tight tracking; `text-kicker` 12px / 0.14em uppercase. |
-| Radii | `rounded-pill`, `rounded-card` 20px, `rounded-panel` 28px, `rounded-control` 14px | |
+| Radii | `rounded-pill`, `rounded-card` 14px, `rounded-panel` 18px, `rounded-control` 10px | |
 | Shadows | `shadow-paper`, `shadow-float`, `shadow-pill` | Warm, low, wide. No hard drop shadows. |
 | Motion | `ease-paper` cubic-bezier(.22,1,.36,1) | Everything off under `prefers-reduced-motion`. |
 
@@ -25,7 +38,7 @@ Sky blues come from photography, never from UI fills.
 - `Container`: max 1240px, gutters 16 / 24 / 32 px (360 / 640 / 1024+). `size="wide"` 1440px for the nav.
 - Sections alternate white and paper; paper sections open and close with a `SectionTear`.
 - Every section that holds collage layers uses `overflow-clip`; `body` has `overflow-x: clip`. No horizontal scroll at 360–1920.
-- Header is sticky and transparent (`--nav-h` = 5rem); the home hero pulls up under it with `-mt-(--nav-h)`.
+- Header is sticky and transparent (`--nav-h` = 4.25rem); the home hero fills the rest of the first screen under it.
 - `html` has `scroll-padding-top: calc(var(--nav-h) + 1rem)`, so every anchor jump (skip link, `#id` links, find-in-page) lands below the nav. Do not add `scroll-mt-*` on top of it (they add up). Sticky side columns use `lg:top-28`.
 - Route layouts: `src/app/layout.tsx` is the bare root (html, body, fonts, `rootMetadata`, Organization + WebSite JSON-LD). `src/app/(marketing)/layout.tsx` adds the chrome via `site/SiteChrome` (skip link, Nav, the single `<main id="main">`, Footer). `/admin` lives outside the group and gets no chrome; the root `not-found.tsx` wraps itself in `SiteChrome`. Pages must not render their own `<main>`.
 
@@ -36,7 +49,7 @@ Sky blues come from photography, never from UI fills.
 | `ui/Badge` | server | neutral, accent, outline, night, severities, pass. |
 | `ui/Container`, `ui/SectionHeading` | server | Kicker (hairline + uppercase) + serif title + body; `tone="night"`. |
 | `ui/Tabs` | client | Segmented paper bar (`bg-paper-2`, hairline), white active pill in ink (T026: no blue fill). WAI-ARIA tabs, automatic activation, ←/→ wrap, Home/End, roving tabindex. All panels SSR'd (inactive `hidden`). `layout="split"` adds a per-tab aside (illustration) on the right from lg. `tone="accent"` (home only, T033): the v1.1 electric-blue bar, white active pill in `accent-ink`, white focus ring inside the bar. |
-| `ui/Accordion` | server | Native `<details>`; optional `name` for exclusive groups. `visible={6}` shows six and folds the rest into one "More questions" disclosure (all answers stay in the HTML and JSON-LD). Bare 12 px plus, answers at 66ch. `marker="circle"` (home FAQ, T033): v1.1 ringed 28 px plus that fills ink when open, roomier rows, answers at max-w-3xl. |
+| `ui/Accordion` | server | Native `<details>`; optional `name` for exclusive groups. `visible={6}` shows six and folds the rest into one "More questions" disclosure (all answers stay in the HTML and JSON-LD). Bare 12 px plus, answers at 66ch. |
 | `ui/Steps` | server | The one numbered-steps pattern: ink hairline, muted serif numeral, semibold title, body. `layout="row"` (pricing, audit) or `"list"` (home sample-report column, contact aside). Any count. |
 | `ui/Field` + `ui/Input` | shared | `Field` renders label/error/help with ids; wire the input with `describedBy(id, {help, error})`. `invalid` sets `aria-invalid`. |
 | `ui/ScoreRing` | client | SVG ring; SSR shows the final value; count-up only when it starts below the fold and motion is allowed, and it snaps to the final value when reached by a scroll jump (shares the `Reveal` watcher). `role="img"` with "X out of 100". `null` = unavailable. |
@@ -126,7 +139,7 @@ Fewer, better effects; all transform/opacity, all off under reduced motion. Meas
 
 1. **The eye notices you (home).** Two paper lids (`.eye-lid`) inside the hero eye's torn clip close and open once (380 ms) when the URL field takes focus: `.hero-eye-scope:has(input[name="url"]:focus-visible)`, transform only, never on load, never looped, nothing under reduced motion. Files: `collage/HeroCollage.tsx`, `home/Hero.tsx`, globals.css.
 2. **The report front page (/audit report and /sample-report).** `audit/ScoreSummary`: one large serif score with `/100`, a 2 px data bar, a one-line verdict from `audit/verdict.ts` (`reportVerdict`: band from the overall score + one clause from the issue counts; strings in `auditFrontPageCopy`), ruled sub-scores (SEO, GEO, Performance or "not measured", AI readability when present) with the same accessible names as the old rings ("SEO: 72 out of 100"), and "Fix first": the top three issues (`topFixes`) linking to their cards (`issueAnchor`).
-3. **The rate card (/pricing).** One ruled paper sheet under a torn edge; a header strip with "Rates", the fixed-price line and the currency as text (`CurrencySwitch variant="text"`, same tabs, keys and `#india-pricing` behaviour); each tier a column (`pages/PricingCard`); from md every column is a five-row CSS subgrid of the sheet (name, price, description, features, action) so figures, the rule above the features and the actions line up across side-by-side columns, with no reserved blank space when stacked; the highlighted tier marked by a white ground, a 2 px accent rule and a text label; per-tier actions are text links and the sheet has one primary button under it. No animation.
+3. **The rate card (/pricing).** One ruled paper sheet under a torn edge; a header strip with "Rates", the fixed-price line and the currency as text (`CurrencySwitch`, same tabs, keys and `#india-pricing` behaviour); each tier a column (`pages/PricingCard`); from md every column is a five-row CSS subgrid of the sheet (name, price, description, features, action) so figures, the rule above the features and the actions line up across side-by-side columns, with no reserved blank space when stacked; the highlighted tier marked by a white ground, a 2 px accent rule and a text label; per-tier actions are text links and the sheet has one primary button under it. No animation.
 
 ## Home layout (T033, founder decision)
 
