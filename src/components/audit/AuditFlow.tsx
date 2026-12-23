@@ -332,90 +332,85 @@ function Report({
 
   return (
     <QuoteProvider issues={quoteIssues} pagesScanned={pages} audit={quoteAudit}>
-      <section aria-labelledby={headingId} className="mt-16 border-t border-line-strong sm:mt-20">
-        <div className="paper-grain bg-paper pt-8 pb-20 sm:pt-12 sm:pb-28">
-          <Container>
-            {/* Report header */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div className="min-w-0">
-                <h2
-                  id={headingId}
-                  ref={resultsHeadingRef}
-                  tabIndex={-1}
-                  className="rounded-sm focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      <section aria-labelledby={headingId} className="pt-16 pb-20 sm:pt-24 sm:pb-28">
+        <Container>
+          {/* Report header */}
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0">
+              <h2
+                id={headingId}
+                ref={resultsHeadingRef}
+                tabIndex={-1}
+                className="rounded-sm focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              >
+                <span className="mb-1.5 block text-sm text-muted">{auditUi.reportFor}</span>{" "}
+                <span className="block font-serif text-display-md text-ink [overflow-wrap:anywhere]">
+                  {partial.hostname}
+                </span>
+              </h2>
+            </div>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              {finalHref ? (
+                <a
+                  href={finalHref}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="max-w-full truncate rounded-sm text-accent-ink underline decoration-accent-ink/30 underline-offset-4 hover:decoration-accent-ink"
                 >
-                  <span className="mb-3 flex items-center gap-2.5 text-kicker font-semibold text-muted uppercase">
-                    <span aria-hidden className="h-px w-6 bg-ink/30" />
-                    {auditUi.reportFor}
-                  </span>{" "}
-                  <span className="block font-serif text-display-md text-ink [overflow-wrap:anywhere]">
-                    {partial.hostname}
-                  </span>
-                </h2>
-              </div>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                {finalHref ? (
-                  <a
-                    href={finalHref}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="max-w-full truncate rounded-sm text-accent-ink underline decoration-accent-ink/30 underline-offset-4 hover:decoration-accent-ink"
-                  >
-                    {partial.finalUrl}
-                    <span className="sr-only"> {auditUi.opensInNewTab}</span>
-                  </a>
-                ) : null}
-                {finalHref ? (
-                  <span aria-hidden className="text-line-strong">
-                    ·
-                  </span>
-                ) : null}
-                <span>{auditUi.pagesScanned(pages)}</span>
+                  {partial.finalUrl}
+                  <span className="sr-only"> {auditUi.opensInNewTab}</span>
+                </a>
+              ) : null}
+              {finalHref ? (
                 <span aria-hidden className="text-line-strong">
                   ·
                 </span>
-                <span>{auditUi.seconds(partial.durationMs)}</span>
-              </p>
-            </div>
+              ) : null}
+              <span>{auditUi.pagesScanned(pages)}</span>
+              <span aria-hidden className="text-line-strong">
+                ·
+              </span>
+              <span>{auditUi.seconds(partial.durationMs)}</span>
+            </p>
+          </div>
 
-            {partial.truncated && !full ? (
-              <p className="mt-6 rounded-xl bg-medium-soft px-4 py-3 text-sm leading-relaxed text-medium">
-                {auditResultCopy.truncatedNote}
-              </p>
-            ) : null}
+          {partial.truncated && !full ? (
+            <p className="mt-6 rounded-xl bg-medium-soft px-4 py-3 text-sm leading-relaxed text-medium">
+              {auditResultCopy.truncatedNote}
+            </p>
+          ) : null}
 
-            <ScoreSummary
-              scores={partial.scores}
-              issueCounts={partial.issueCounts}
-              topIssues={full ? topFixes(full.issues) : partial.topIssues}
-              aiClarity={(full?.ai ?? partial.ai)?.clarityScore ?? null}
-              className="mt-8"
-            />
+          <ScoreSummary
+            scores={partial.scores}
+            issueCounts={partial.issueCounts}
+            topIssues={full ? topFixes(full.issues) : partial.topIssues}
+            aiClarity={(full?.ai ?? partial.ai)?.clarityScore ?? null}
+            className="mt-8"
+          />
 
-            {full ? (
-              <div className="mt-16 sm:mt-20">
-                <FullReport
-                  result={full}
-                  headingId={`${headingId}-full`}
-                  headingRef={fullHeadingRef}
-                />
-              </div>
-            ) : (
-              <PartialBody
-                headingId={headingId}
-                partial={partial}
-                sealed={sealed}
-                onUnlocked={onUnlocked}
-                onRestart={onRestart}
+          {full ? (
+            <div className="mt-16 sm:mt-20">
+              <FullReport
+                result={full}
+                headingId={`${headingId}-full`}
+                headingRef={fullHeadingRef}
               />
-            )}
+            </div>
+          ) : (
+            <PartialBody
+              headingId={headingId}
+              partial={partial}
+              sealed={sealed}
+              onUnlocked={onUnlocked}
+              onRestart={onRestart}
+            />
+          )}
 
-            <VisibilityCheck siteUrl={partial.finalUrl} className="mt-16 sm:mt-20" />
+          <VisibilityCheck siteUrl={partial.finalUrl} className="mt-16 sm:mt-20" />
 
-            <NextSteps headingId={`${headingId}-next`} onReset={onReset} />
-            <FixTray id={`${headingId}-fixlist`} />
-          </Container>
-        </div>
+          <NextSteps headingId={`${headingId}-next`} onReset={onReset} />
+          <FixTray id={`${headingId}-fixlist`} />
+        </Container>
       </section>
     </QuoteProvider>
   );

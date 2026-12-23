@@ -17,7 +17,7 @@ export default function TermsPage() {
           dateModified: terms.updated,
         })}
       />
-      <PageHero kicker="Legal" title={terms.title} intro={termsMeta.metaDescription} seed={72} compact updated={u} />
+      <PageHero title={terms.title} intro={termsMeta.metaDescription} align="left" updated={u} />
       <LegalBody doc={terms} />
     </>
   );

@@ -10,7 +10,7 @@ import { useQuote } from "./QuoteContext";
 const btn = buttonClass({
   variant: "secondary",
   size: "sm",
-  className: "h-auto! min-h-10 w-full justify-center rounded-control! py-2 text-center whitespace-normal! sm:w-auto",
+  className: "h-auto! min-h-10 w-full justify-center rounded-[1.25rem]! py-2 text-center whitespace-normal! sm:w-auto",
 });
 
 /**

@@ -133,7 +133,7 @@ export function QuotePanel({
             [auditQuoteCopy.ignoreTitle, quote.safeToIgnore, auditQuoteCopy.ignoreEmpty],
           ] as const
         ).map(([title, ids, empty]) => (
-          <details key={title} className="group/list border-b border-line py-4 md:border-b-0">
+          <details key={title} className="group/list border-b border-line py-4 last:border-b-0 md:border-b-0">
             <summary className="flex cursor-pointer items-center justify-between gap-3 rounded-sm">
               <Sub className="text-[0.9375rem] font-semibold text-ink">
                 {title} <span className="font-normal text-muted tabular-nums">({ids.length})</span>

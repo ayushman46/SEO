@@ -67,8 +67,8 @@ export function MobileMenu({ links, cta, className }: { links: Cta[]; cta: Cta; 
         aria-controls={id}
         aria-label="Open menu"
         className={cx(
-          // v1.1 look (restored in T033): a blue square-ish button inside the logo pill
-          "grid size-10 place-items-center rounded-[0.8rem] bg-accent-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-colors hover:bg-accent-700 active:bg-accent-800",
+          // quiet outline button: the blue fill is kept for the one primary action
+          "grid size-10 place-items-center rounded-pill text-ink shadow-[inset_0_0_0_1px_var(--color-line-strong)] transition-colors hover:bg-paper",
           className,
         )}
       >
@@ -85,14 +85,14 @@ export function MobileMenu({ links, cta, className }: { links: Cta[]; cta: Cta; 
         className="menu-sheet fixed inset-x-3 top-3 bottom-auto m-0 w-auto overflow-hidden rounded-panel bg-white p-0 text-ink shadow-float"
       >
         <div className="flex items-center justify-between py-3 pr-3 pl-5">
-          <Link href="/" onClick={close} aria-label="noticr home" className="rounded-md">
+          <Link href="/" onClick={close} aria-label="noticr home" className="inline-flex rounded-md">
             <Logo />
           </Link>
           <button
             type="button"
             onClick={close}
             aria-label="Close menu"
-            className="grid size-10 place-items-center rounded-[0.8rem] bg-paper text-ink transition-colors hover:bg-paper-2"
+            className="grid size-10 place-items-center rounded-pill bg-paper text-ink transition-colors hover:bg-paper-2"
           >
             <Icon name="close" size={20} />
           </button>
@@ -104,7 +104,7 @@ export function MobileMenu({ links, cta, className }: { links: Cta[]; cta: Cta; 
                 <Link
                   href={link.href}
                   onClick={close}
-                  className="flex items-center justify-between py-4 font-serif text-display-sm leading-none text-ink transition-colors hover:text-accent-ink"
+                  className="flex items-center justify-between py-4 text-[1.0625rem] font-medium text-ink transition-colors hover:text-accent-ink"
                 >
                   {link.label}
                   <Icon name="arrow-right" size={20} className="text-faint" />
@@ -113,7 +113,7 @@ export function MobileMenu({ links, cta, className }: { links: Cta[]; cta: Cta; 
             ))}
           </ul>
         </nav>
-        <div className="paper-grain bg-paper p-5">
+        <div className="border-t border-line p-5">
           <Link href={cta.href} onClick={close} className={buttonClass({ size: "lg", className: "w-full" })}>
             {cta.label}
             <Icon name="arrow-right" size={18} />

@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 /*
- * noticr design tokens. Light mode only in v1, but every color is a CSS
- * variable so a dark palette is a swap later (ADR-004).
+ * noticr design tokens. The values here are the light palette, which printing uses;
+ * the site itself runs on the night palette further down ("Site theme").
  * Documented in docs/DESIGN_SYSTEM.md.
  */
 @theme {
   /* Surfaces */
   --color-white: #ffffff;
-  --color-paper: #f7f6f2;
-  --color-paper-2: #efede6;
-  --color-paper-edge: #fbfaf6;
+  --color-paper: #fafaf8;
+  --color-paper-2: #f2f2ef;
+  --color-paper-edge: #fcfcfb;
 
   /* Ink */
   --color-ink: #121212;
@@ -19,8 +19,8 @@
   --color-faint: #8b8a83;
 
   /* Hairlines */
-  --color-line: #e4e1d8;
-  --color-line-strong: #cfcbc0;
+  --color-line: #e8e7e2;
+  --color-line-strong: #d3d2cc;
 
   /* Accent: one electric blue. #1E7BF5 is the brand blue for fills, rings and
      data; 600 is the button fill (white text 4.7:1); ink is the text-safe blue
@@ -56,14 +56,14 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-instrument), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 
-  --text-display-xl: clamp(2.75rem, 1.6rem + 5.2vw, 6.5rem);
-  --text-display-xl--line-height: 0.95;
+  --text-display-xl: clamp(2.625rem, 1.75rem + 3.6vw, 4.75rem);
+  --text-display-xl--line-height: 1.02;
   --text-display-xl--letter-spacing: -0.025em;
-  --text-display-lg: clamp(2.25rem, 1.4rem + 3.6vw, 4.75rem);
-  --text-display-lg--line-height: 1;
+  --text-display-lg: clamp(2.125rem, 1.5rem + 2.6vw, 3.75rem);
+  --text-display-lg--line-height: 1.04;
   --text-display-lg--letter-spacing: -0.02em;
-  --text-display-md: clamp(2rem, 1.35rem + 2.4vw, 3.5rem);
-  --text-display-md--line-height: 1.04;
+  --text-display-md: clamp(1.875rem, 1.45rem + 1.7vw, 2.875rem);
+  --text-display-md--line-height: 1.08;
   --text-display-md--letter-spacing: -0.018em;
   --text-display-sm: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
   --text-display-sm--line-height: 1.1;
@@ -80,14 +80,14 @@
 
   /* Radii */
   --radius-pill: 999px;
-  --radius-card: 1.25rem;
-  --radius-panel: 1.75rem;
-  --radius-control: 0.875rem;
+  --radius-card: 0.875rem;
+  --radius-panel: 1.125rem;
+  --radius-control: 0.625rem;
 
   /* Shadows: soft, paper-like (warm, low, wide). */
-  --shadow-paper: 0 1px 0 rgb(18 18 18 / 0.04), 0 2px 6px -2px rgb(60 48 20 / 0.12), 0 10px 24px -12px rgb(60 48 20 / 0.18);
-  --shadow-float: 0 1px 0 rgb(18 18 18 / 0.04), 0 8px 18px -8px rgb(18 30 60 / 0.22), 0 28px 60px -24px rgb(18 30 60 / 0.35);
-  --shadow-pill: 0 1px 0 rgb(18 18 18 / 0.04), 0 6px 20px -8px rgb(18 30 60 / 0.28);
+  --shadow-paper: 0 0 0 1px var(--color-line);
+  --shadow-float: 0 0 0 1px var(--color-line), 0 16px 40px -20px rgb(18 18 18 / 0.14);
+  --shadow-pill: 0 0 0 1px var(--color-line);
   --shadow-inset-line: inset 0 0 0 1px var(--color-line);
 
   /* Motion */
@@ -106,7 +106,7 @@
 }
 
 :root {
-  --nav-h: 5rem;
+  --nav-h: 4.25rem;
   /* Paper grain: a 128 px pre-rendered noise tile (5 KB lossless WebP, built by
      scripts/optimize-images.mjs). It replaced an SVG feTurbulence data URI, whose
      filter had to be re-rasterized per tile and cost seconds of GPU raster on mobile. */
@@ -174,9 +174,51 @@
     transform: none;
   }
 
+  /* Consent checkboxes: a thin box that fills with the accent, drawn the same in every browser. */
+  .checkbox {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 5px;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--color-faint);
+    transition:
+      background-color 150ms,
+      box-shadow 150ms;
+  }
+  .checkbox:hover {
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  .checkbox[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 2px var(--color-critical);
+  }
+  .checkbox:checked {
+    background-color: var(--color-accent);
+    box-shadow: none;
+  }
+  .checkbox:checked::before {
+    content: "";
+    display: block;
+    width: 0.6875rem;
+    height: 0.375rem;
+    margin: 0.375rem auto 0;
+    border: solid var(--color-white);
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+  }
+  @media (forced-colors: active) {
+    .checkbox {
+      appearance: auto;
+    }
+    .checkbox:checked::before {
+      content: none;
+    }
+  }
+
+  /* Kept as a hook on paper sections; the grain texture itself is retired (minimal redesign). */
   .paper-grain {
-    background-image: var(--grain);
-    background-size: 128px 128px;
+    background-image: none;
   }
 
   /* Starfield twinkle only when motion is welcome. */
@@ -190,7 +232,7 @@
   }
 }
 
-/* Night sky (home/NightSky): no stars behind the copy column (R5 #8). Below lg the copy
+/* Night sky: no stars behind the copy column (R5 #8). Below lg the copy
    spans the width, so stars keep to the bands above and below it (the section padding);
    from lg they keep out of the max-w-2xl column (left margin and right side only). The mask sits on a static
    wrapper; only the children's opacity animates. */
@@ -249,7 +291,7 @@ dialog.menu-sheet {
 }
 dialog.menu-sheet::backdrop {
   /* no backdrop-filter (T011): a slightly deeper scrim instead of a blur */
-  background: rgb(7 11 25 / 0.5);
+  background: rgb(0 0 0 / 0.6);
 }
 @media (prefers-reduced-motion: no-preference) {
   dialog.menu-sheet[open] {
@@ -462,6 +504,20 @@ html.lenis {
     transform: none;
   }
 }
+/* Hero showcase entrance: rows arrive one after another on load. Opacity and
+   transform only; under reduced motion the rows are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 700ms var(--ease-paper) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
 @keyframes nav-settle {
   to {
     transform: translateY(-0.375rem);
@@ -496,10 +552,8 @@ html.lenis {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(255 255 255 / 0.96);
-  box-shadow:
-    0 1px 0 var(--color-line),
-    0 10px 24px -18px rgb(18 30 60 / 0.3);
+  background: var(--color-white);
+  box-shadow: 0 1px 0 var(--color-line);
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms var(--ease-paper);
@@ -629,15 +683,338 @@ header[data-scrolled] > .nav-backdrop {
   }
 }
 
+/* ---------- Site theme (night) and the blue design preview ----------
+   The night palette is the site theme. It applies everywhere except on the blue
+   comparison page (/preview/blue), which renders an element with
+   data-variant="blue"; the rules hang off html so the header and footer follow.
+   The blue preview swaps the display face for the light flared sans (--font-display). */
+html:has([data-variant="blue"]) {
+  --font-serif: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+html:has([data-variant="blue"]) .font-serif {
+  font-weight: 330;
+  font-variation-settings: "FLAR" 100, "VOLM" 0;
+  letter-spacing: -0.035em;
+}
+
+/* Night: near-black page, coral accent (dark text on coral), indigo as the second colour. */
+/* Headings keep the site serif (Instrument Serif); italic accent words in an h1 are coral. */
+[data-variant="night"] .variant-hero h1 {
+  font-size: clamp(2.875rem, 1.3rem + 5.6vw, 6rem);
+  line-height: 1;
+}
+html:not(:has([data-variant="blue"])) h1 em {
+  color: var(--color-accent);
+}
+html:not(:has([data-variant="blue"])) {
+  color-scheme: dark;
+  --color-white: #0a0a0a;
+  --color-paper: #101010;
+  --color-paper-2: #1c1c1c;
+  --color-paper-edge: #0c0c0c;
+  --color-ink: #f6f4ef;
+  --color-ink-2: #dcdad4;
+  --color-muted: #a3a19c;
+  --color-faint: #7d7b76;
+  --color-line: #232322;
+  --color-line-strong: #383735;
+  --color-accent: #ff7d5c;
+  --color-accent-600: #ff7d5c;
+  --color-accent-700: #ff9478;
+  --color-accent-800: #ffa58d;
+  --color-accent-ink: #ff8f72;
+  --color-accent-soft: #2a1612;
+  /* Status colours: light text on deep tinted grounds. */
+  --color-critical: #ff9486;
+  --color-critical-soft: #3a1613;
+  --color-high: #ffae6b;
+  --color-high-soft: #38220f;
+  --color-medium: #f0cc62;
+  --color-medium-soft: #2f270d;
+  --color-low: #b6bdca;
+  --color-low-soft: #23262e;
+  --color-pass: #4ade80;
+  --color-pass-soft: #0f2c1c;
+}
+@media screen {
+  html:not(:has([data-variant="blue"])) .engine-strip-item img {
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+  }
+}
+
+/* The minimal home sets the engine names without rules around them. */
+.home-minimal .engine-strip-viewport {
+  border-color: transparent;
+}
+
+/* Blue: the header takes the hero's blue until the page scrolls, then returns to white. */
+html:has([data-variant="blue"]) {
+  color-scheme: light;
+  --hero-blue: #0a5cff;
+  --color-accent: #0a5cff;
+  --color-accent-600: #0a5cff;
+  --color-accent-700: #0848cc;
+  --color-accent-800: #063aa6;
+  --color-accent-ink: #0a50e0;
+  --color-accent-soft: #e5eeff;
+}
+html:has([data-variant="blue"]) header:not([data-scrolled]) {
+  --color-white: var(--hero-blue);
+  --color-paper: rgb(255 255 255 / 0.12);
+  --color-paper-2: rgb(255 255 255 / 0.2);
+  --color-ink: #ffffff;
+  --color-ink-2: #ffffff;
+  --color-muted: rgb(255 255 255 / 0.82);
+  --color-faint: rgb(255 255 255 / 0.7);
+  --color-line: rgb(255 255 255 / 0.25);
+  --color-line-strong: rgb(255 255 255 / 0.55);
+  --color-accent-600: #ffffff;
+  --color-accent-700: #e5eeff;
+  --color-accent-800: #d2e0ff;
+}
+/* Inside the blue hero the one filled button is white with blue text. */
+[data-variant="blue"] .variant-hero {
+  --color-white: var(--hero-blue);
+  --color-accent: #ffffff;
+  --color-accent-600: #ffffff;
+  --color-accent-700: #e5eeff;
+  --color-accent-800: #d2e0ff;
+}
+html:has([data-variant="blue"]) header:not([data-scrolled]) svg rect[fill="var(--color-ink)"] {
+  fill: #ffffff;
+}
+
+/* Illustration textures. Static layers only (no animation on masked or blended layers). */
+.stipple {
+  mask-image: url("/images/stipple.png");
+  mask-size: 256px 256px;
+}
+.film-grain {
+  background-image: url("/images/film-grain.png");
+  background-size: 128px 128px;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float-a {
+    animation: float-a 7s ease-in-out infinite;
+  }
+  .float-b {
+    animation: float-a 9s ease-in-out -3s infinite;
+  }
+  .float-c {
+    animation: float-a 11s ease-in-out -6s infinite;
+  }
+}
+@keyframes float-a {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/*
+ * The drawing under the home headline (home/HeroScene.tsx). --s is the size of one drawing
+ * unit: 335 units tall and 1010 wide, fitted between the audit form and the bottom of the first
+ * screen. The art is painted on true black, where the grain leaves no trace, then laid on the
+ * page colour with `lighten`.
+ */
+.doodle {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 15rem;
+  pointer-events: none;
+}
+.doodle-box {
+  --air: 48px; /* left free under the form */
+  --dark: 7%; /* how much of the fade is fully black */
+  position: absolute;
+  inset: 0;
+  isolation: isolate; /* the art and the ground it blends with stay together */
+  container-type: size;
+}
+.doodle-box > * {
+  --s: min((100cqh - var(--air)) / 335, 78cqw / 1010, 1.72px);
+  position: absolute;
+  inset: 0;
+}
+.doodle svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.doodle-art {
+  mix-blend-mode: lighten;
+}
+/*
+ * Grounds for the blending. They reach up because the clouds may rise above the box, and a
+ * little below it (as does the fade) so no sliver of cloud shows where the edge falls between
+ * two pixels.
+ */
+.doodle-box::before,
+.doodle-art::before {
+  content: "";
+  position: absolute;
+  inset: -20rem 0 -8px;
+  z-index: -1;
+  background: var(--color-white);
+}
+.doodle-art::before {
+  background: #000;
+}
+.doodle-middle {
+  bottom: 0;
+  left: calc(50% - 505 * var(--s));
+  width: calc(1010 * var(--s));
+  height: calc(335 * var(--s));
+}
+.doodle-bank {
+  bottom: 0;
+  width: min(max(250px, 30.5cqw), 484 * var(--s), 780px); /* never much bigger than the middle */
+  height: auto;
+}
+.doodle-bank-left {
+  left: 0;
+}
+.doodle-bank-right {
+  right: 0;
+}
+/* Dusk: `multiply` takes every colour through indigo to black, where a plain fade would go grey. */
+.doodle-fade {
+  position: absolute;
+  inset: auto 0 -8px;
+  height: calc(112 * var(--s) + 8px);
+  background: linear-gradient(
+    to top,
+    #000 calc(var(--dark) + 8px),
+    #0d0a2e calc(var(--dark) + 18%),
+    #29216b calc(var(--dark) + 31%),
+    #6b61b8 calc(var(--dark) + 48%),
+    #bdb5e6 calc(var(--dark) + 66%),
+    #fff
+  );
+  mix-blend-mode: multiply;
+}
+.doodle-stand {
+  transform: translateY(250px);
+}
+.doodle-grain {
+  position: absolute;
+  inset: -20rem 0 0;
+  background: url("/images/film-grain.png") 0 0 / 64px;
+  mix-blend-mode: overlay;
+  opacity: 0.46;
+}
+.doodle-thing {
+  --x: var(--wide-x);
+  --y: var(--wide-y);
+  --k: var(--wide-k);
+  bottom: calc((335 - var(--y) - 64 * var(--k)) * var(--s));
+  left: calc(50% + (var(--x) - 64 * var(--k)) * var(--s));
+  width: calc(128 * var(--k) * var(--s));
+  transform: rotate(var(--tilt));
+}
+/* Phones and upright tablets: closer up, with a smaller disc and fewer things in the air. */
+@media (max-width: 719px), (max-width: 1199px) and (orientation: portrait) {
+  .doodle {
+    min-height: min(calc(66vw + 44px), 416px);
+  }
+  .doodle-box {
+    --air: 44px;
+    --dark: 14%;
+  }
+  .doodle-box > * {
+    --s: min((100cqh - var(--air)) / 335, 100cqw / 476, 1.25px);
+  }
+  .doodle-bank {
+    width: calc(330 * var(--s));
+  }
+  .doodle-bank-left {
+    left: calc(-88 * var(--s));
+  }
+  .doodle-bank-right {
+    right: calc(-88 * var(--s));
+  }
+  .doodle-stand {
+    transform: translateY(272px);
+  }
+  .doodle-disc {
+    transform: scale(0.62);
+  }
+  .doodle-thing {
+    --x: var(--narrow-x);
+    --y: var(--narrow-y);
+    --k: var(--narrow-k);
+  }
+  .doodle .doodle-wide-only {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doodle-bob-1 {
+    animation: doodle-bob 7s ease-in-out infinite;
+  }
+  .doodle-bob-2 {
+    animation: doodle-bob 9s ease-in-out -3s infinite;
+  }
+  .doodle-bob-3 {
+    animation: doodle-bob 11s ease-in-out -6s infinite;
+  }
+}
+@keyframes doodle-bob {
+  50% {
+    translate: 0 -9px;
+  }
+}
+
 @media print {
+  /* Paper stays light: put the light palette back for printing. */
+  html:not(:has([data-variant="blue"])) {
+    color-scheme: light;
+    --color-white: #ffffff;
+    --color-paper: #fafaf8;
+    --color-paper-2: #f2f2ef;
+    --color-paper-edge: #fcfcfb;
+    --color-ink: #121212;
+    --color-ink-2: #2b2b29;
+    --color-muted: #5f5e58;
+    --color-faint: #8b8a83;
+    --color-line: #e8e7e2;
+    --color-line-strong: #d3d2cc;
+    --color-accent: #c2410c;
+    --color-accent-600: #c2410c;
+    --color-accent-700: #9a3412;
+    --color-accent-800: #7c2d12;
+    --color-accent-ink: #9a3412;
+    --color-accent-soft: #ffedd5;
+    --color-critical: #b42318;
+    --color-critical-soft: #fee4e2;
+    --color-high: #b54708;
+    --color-high-soft: #fff1e0;
+    --color-medium: #7a5a00;
+    --color-medium-soft: #fff6d6;
+    --color-low: #475467;
+    --color-low-soft: #eef0f3;
+    --color-pass: #067647;
+    --color-pass-soft: #e3f7ec;
+  }
   [data-reveal],
   [data-reveal] > * {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
   }
-  .reading-progress {
+  .reading-progress,
+  .skip-link {
     display: none !important;
+  }
+  /* Nobody can scroll a sheet of paper: wrap long lines and show all of them. */
+  pre {
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
   }
 }
 

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           dateModified: privacy.updated,
         })}
       />
-      <PageHero kicker="Legal" title={privacy.title} intro={privacyMeta.metaDescription} seed={71} compact updated={u} />
+      <PageHero title={privacy.title} intro={privacyMeta.metaDescription} align="left" updated={u} />
       <LegalBody doc={privacy} />
     </>
   );

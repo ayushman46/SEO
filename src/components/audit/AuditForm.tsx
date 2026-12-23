@@ -29,7 +29,7 @@ export function AuditForm({
   const { helpId, errorId } = fieldIds(id);
   return (
     <form action="/audit" method="get" noValidate onSubmit={onSubmit} role="search" aria-label={auditForm.label}>
-      <label htmlFor={id} className="mb-2.5 block text-left text-sm font-medium text-ink">
+      <label htmlFor={id} className="sr-only">
         {auditForm.label}
       </label>
       <div
@@ -37,8 +37,8 @@ export function AuditForm({
           "flex flex-col gap-2 rounded-[1.375rem] bg-white p-2 sm:flex-row sm:items-center sm:rounded-pill",
           error
             ? "shadow-[inset_0_0_0_2px_var(--color-critical)]"
-            : "shadow-[inset_0_0_0_1px_var(--color-line-strong),0_18px_40px_-24px_rgb(18_30_60/0.35)]",
-          "has-[input:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-accent),0_18px_40px_-24px_rgb(18_30_60/0.35)]",
+            : "shadow-[inset_0_0_0_1px_var(--color-line-strong)]",
+          "has-[input:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-accent)]",
         )}
       >
         <div className="flex min-w-0 flex-1 items-center gap-1 pl-3 sm:pl-4">
@@ -66,7 +66,7 @@ export function AuditForm({
         <button
           type="submit"
           aria-disabled={running || undefined}
-          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-accent-600 px-6 text-[0.9375rem] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(17_79_173/0.35)] transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:bg-accent-800 aria-disabled:cursor-progress aria-disabled:opacity-75"
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-accent-600 px-6 text-[0.9375rem] font-medium text-white transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:bg-accent-800 aria-disabled:cursor-progress aria-disabled:opacity-75"
         >
           {running ? auditForm.submittingLabel : auditForm.submitLabel}
           <Icon name="arrow-right" size={18} />
@@ -77,7 +77,7 @@ export function AuditForm({
           {error}
         </p>
       ) : null}
-      <p id={helpId} className="mt-3 text-left text-sm text-muted">
+      <p id={helpId} className="mt-4 text-center text-sm text-balance text-muted">
         {auditForm.help}
       </p>
     </form>

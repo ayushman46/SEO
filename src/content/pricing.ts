@@ -23,7 +23,8 @@ export const pricingPage = {
     "Free SEO and GEO audit. Full audit $39, Fix sprint $149, monitoring $19 a month. Fixed prices, no contract, no minimum term and no exit fee.",
   kicker: "Pricing",
   // $19 (Monitoring, a month) is the lowest paid price, so "from $19" is the true floor.
-  title: "Fixed prices from $19. No contract.",
+  // \u00a0 inside each sentence: on phones the heading breaks between the two, not before the price.
+  title: "Fixed\u00a0prices\u00a0from\u00a0$19. No\u00a0contract.",
   intro: "The audit is free. A Full audit reviewed by a person is $39, and a Fix sprint of up to 8 code fixes is $149.",
 } satisfies PageCopy;
 

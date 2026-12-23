@@ -1,5 +1,5 @@
 import type { Viewport } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Commissioner, Instrument_Serif, Inter } from "next/font/google";
 import { JsonLd, organizationLd, rootMetadata, websiteLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -17,11 +17,25 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+/**
+ * Display face for the blue comparison page (/preview/blue) only, so it is not preloaded:
+ * Commissioner with its flare axis turned up, a light sans whose stroke ends widen slightly.
+ * The weight and flare are set in globals.css.
+ */
+const display = Commissioner({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["FLAR", "VOLM"],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata = rootMetadata;
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
-  colorScheme: "light",
+  themeColor: "#0a0a0a",
+  colorScheme: "dark",
 };
 
 /**
@@ -31,7 +45,7 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable} ${display.variable}`}>
       <body className="flex min-h-svh flex-col">
         <JsonLd data={[organizationLd(), websiteLd()]} />
         {children}

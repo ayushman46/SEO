@@ -11,7 +11,7 @@ import { auditQuoteCopy } from "@/content/audit";
 
 const effortDots: Record<Effort, number> = { quick: 1, moderate: 2, involved: 3 };
 
-export function EffortMeter({ effort }: { effort: Effort }) {
+export function EffortMeter({ effort, labelled = false }: { effort: Effort; /** show the words on phones too */ labelled?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-muted">
       <span aria-hidden className="flex gap-0.5">
@@ -19,7 +19,7 @@ export function EffortMeter({ effort }: { effort: Effort }) {
           <span key={n} className={cx("h-2.5 w-1 rounded-full", n <= effortDots[effort] ? "bg-ink-2" : "bg-line-strong")} />
         ))}
       </span>
-      <span className="max-sm:sr-only">{auditResultCopy.effortLabels[effort]}</span>
+      <span className={labelled ? undefined : "max-sm:sr-only"}>{auditResultCopy.effortLabels[effort]}</span>
     </span>
   );
 }
@@ -86,6 +86,7 @@ export function IssueCard({
   urlsOpen = false,
   ticket,
   collapsible = false,
+  flush = false,
   className,
 }: {
   issue: AuditIssue;
@@ -96,29 +97,38 @@ export function IssueCard({
   ticket?: string;
   /** start closed when below high severity (full report) */
   collapsible?: boolean;
+  /** a row in a panel that draws the outline and is already headed by category and severity
+      (full report), so the row leads with its title and does not repeat them */
+  flush?: boolean;
   className?: string;
 }) {
   const H = `h${headingLevel}` as "h3" | "h4" | "h5" | "h6";
   const fixId = `fix-${issue.id.replace(/[^a-z0-9]+/gi, "-")}`;
   const open = !collapsible || issue.severity === "critical" || issue.severity === "high";
   return (
-    <article id={issueAnchor(issue.id)} className={cx("rounded-card bg-white shadow-paper ring-1 ring-ink/[0.04]", className)}>
+    <article id={issueAnchor(issue.id)} className={cx(!flush && "rounded-card bg-white shadow-paper ring-1 ring-ink/[0.04]", className)}>
       <details open={open} className="group/issue">
         <summary className="flex cursor-pointer flex-col rounded-card p-5 sm:p-7 [&::-webkit-details-marker]:hidden">
-          {/* title first in DOM so the summary's accessible name starts with it; the chip row
+          {/* title first in DOM so the summary's accessible name starts with it; on a card the chip row
               is moved above it visually (R5 #14) */}
-          <div className="mt-3 flex items-start justify-between gap-4">
+          <div className={cx("flex items-start justify-between gap-4", !flush && "mt-3")}>
             <H className="font-serif text-title-lg text-balance text-ink">{issue.title}</H>
             <span aria-hidden className="mt-2 shrink-0 text-muted transition-transform duration-200 group-open/issue:rotate-90">
               ›
             </span>
           </div>
-          <div className="order-first flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Badge tone={issue.severity} dot>
-              {auditResultCopy.severityLabels[issue.severity]}
-            </Badge>
-            <span className="hidden text-xs font-medium text-ink-2 sm:inline">{auditResultCopy.categoryLabels[issue.category]}</span>
-            <EffortMeter effort={issue.effort} />
+          <div className={cx("flex flex-wrap items-center gap-x-3 gap-y-2", flush ? "mt-2" : "order-first")}>
+            {flush ? (
+              <span className="sr-only">{auditResultCopy.severityLabels[issue.severity]}. </span>
+            ) : (
+              <>
+                <Badge tone={issue.severity} dot>
+                  {auditResultCopy.severityLabels[issue.severity]}
+                </Badge>
+                <span className="hidden text-xs font-medium text-ink-2 sm:inline">{auditResultCopy.categoryLabels[issue.category]}</span>
+              </>
+            )}
+            <EffortMeter effort={issue.effort} labelled={flush} />
             {issue.impact > 0 ? (
               <span className="ml-auto text-xs font-semibold text-accent-ink tabular-nums" title={auditUi.impactLabel}>
                 <span className="sr-only">{auditUi.impactLabel}: </span>
@@ -136,10 +146,10 @@ export function IssueCard({
           <div
             id={fixId}
             tabIndex={-1}
-            className="mt-5 border-l-2 border-ink pl-4 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="mt-5 border-l border-line-strong pl-4 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-kicker font-semibold text-ink-2 uppercase">{auditUi.howToFix}</p>
+              <p className="text-sm font-medium text-ink">{auditUi.howToFix}</p>
               {ticket ? <CopyButton text={ticket} label={`${auditQuoteCopy.copyTicket}: ${issue.title}`} /> : null}
             </div>
             <p className="mt-2 max-w-[68ch] text-[0.9375rem] leading-relaxed text-pretty text-ink-2 [overflow-wrap:anywhere]">

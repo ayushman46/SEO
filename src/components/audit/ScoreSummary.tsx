@@ -68,7 +68,7 @@ export function ScoreSummary({
       <div className="grid gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14">
         {/* the number */}
         <div className="min-w-0 lg:max-w-[22rem]">
-          <p className="text-kicker font-semibold text-muted uppercase">{labels.overall}</p>
+          <p className="text-sm text-muted">{labels.overall}</p>
           <p
             role="img"
             aria-label={`${labels.overall}: ${scores.overall} out of 100`}
@@ -99,13 +99,13 @@ export function ScoreSummary({
           {/* ruled sub-scores */}
           <ul
             className={cx(
-              "grid divide-line border-y border-line max-sm:divide-y sm:divide-x",
-              sub.length > 3 ? "sm:grid-cols-4" : "sm:grid-cols-3",
+              "grid gap-x-6 border-t border-line pt-1 sm:gap-x-0 sm:divide-x sm:divide-line sm:pt-0",
+              sub.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
             )}
           >
             {sub.map((s) => (
               <li key={s.key} className="min-w-0 py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0">
-                <p className="text-kicker font-semibold text-muted uppercase">{s.label}</p>
+                <p className="text-sm text-muted">{s.label}</p>
                 <p
                   role="img"
                   aria-label={s.value === null ? `${s.label}: unavailable` : `${s.label}: ${s.value} out of 100`}
@@ -125,7 +125,7 @@ export function ScoreSummary({
           {/* counts */}
           <div className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2">
             <p className="text-sm font-medium text-ink">{auditUi.issuesFound(total)}</p>
-            <ul aria-label={auditUi.issuesBySeverity} className="flex flex-wrap gap-x-4 gap-y-1">
+            <ul aria-label={auditUi.issuesBySeverity} className="grid grid-cols-[repeat(2,max-content)] gap-x-6 gap-y-1 sm:flex sm:flex-wrap sm:gap-x-4">
               {SEVERITIES.map((s) => (
                 <li key={s} className="flex items-center gap-1.5 text-sm text-muted">
                   <span aria-hidden className={cx("size-2 shrink-0 rounded-full", dot[s])} />
@@ -139,7 +139,7 @@ export function ScoreSummary({
           {/* fix first */}
           {top.length ? (
             <div className="mt-8">
-              <p className="text-kicker font-semibold text-ink uppercase">{fp.fixFirstTitle}</p>
+              <p className="text-[0.9375rem] font-medium text-ink">{fp.fixFirstTitle}</p>
               <ol className="mt-3">
                 {top.map((issue, i) => (
                   <li key={issue.id} className="border-t border-line">

@@ -5,10 +5,10 @@ export const alt = "noticr: be seen by people and by the machines they ask.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const PAPER = "#F7F6F2";
-const INK = "#14130F";
-const MUTED = "#5B5850";
-const ACCENT = "#1E7BF5";
+const GROUND = "#0a0a0a";
+const INK = "#f6f4ef";
+const MUTED = "#a3a19c";
+const ACCENT = "#ff7d5c";
 
 // Uses next/og's bundled default font so the image renders without any network fetch at build time.
 export default function OpengraphImage() {
@@ -21,7 +21,7 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: PAPER,
+          background: GROUND,
           padding: "72px 88px",
           color: INK,
         }}

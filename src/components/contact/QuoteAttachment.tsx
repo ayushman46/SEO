@@ -51,9 +51,7 @@ export function QuoteSummary({ quote, onRemove }: { quote: StoredQuote; onRemove
       </ul>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-sm text-muted">{contactQuoteCopy.totalLabel}</span>
-        <span className="font-serif text-title-lg leading-none text-ink tabular-nums">
-          <PriceText value={s.totalText} />
-        </span>
+        <PriceText value={s.totalText} className="font-serif text-title-lg leading-none text-ink" />
       </p>
       {s.notes.map((n, i) => (
         <p key={i} className="mt-2 text-sm leading-relaxed text-pretty text-ink-2">

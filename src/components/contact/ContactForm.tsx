@@ -147,7 +147,7 @@ function ServiceFromUrl(
 function RequiredMark() {
   return (
     <>
-      <span aria-hidden className="ml-1 text-critical">
+      <span aria-hidden className="ml-1 text-muted">
         *
       </span>
       <span className="sr-only"> (required)</span>
@@ -301,7 +301,7 @@ export function ContactForm({ honeypotName }: { honeypotName: string }) {
       </div>
 
       {state?.ok ? (
-        <div className="rounded-panel bg-white p-6 shadow-paper sm:p-10">
+        <div>
           <Icon name="check" size={28} strokeWidth={2} className="text-pass" />
           <h2
             ref={successRef}
@@ -333,7 +333,7 @@ export function ContactForm({ honeypotName }: { honeypotName: string }) {
           onSubmit={() => setSentWithQuote(stored !== null)}
           noValidate
           aria-labelledby="contact-form-title"
-          className="relative rounded-panel bg-white p-5 shadow-paper sm:p-8 lg:p-10"
+          className="relative"
         >
           <h2 id="contact-form-title" className="sr-only">
             Contact form
@@ -374,7 +374,7 @@ export function ContactForm({ honeypotName }: { honeypotName: string }) {
           ) : null}
 
           <p className="mb-6 text-sm text-muted">
-            <span aria-hidden className="text-critical">
+            <span aria-hidden>
               *
             </span>{" "}
             Required
@@ -553,7 +553,7 @@ export function ContactForm({ honeypotName }: { honeypotName: string }) {
                   defaultChecked={consentChecked}
                   aria-invalid={err("consent") ? true : undefined}
                   aria-describedby={err("consent") ? `${id("consent")}-error` : undefined}
-                  className="mt-0.5 size-5 shrink-0 cursor-pointer rounded-[5px] accent-accent-600"
+                  className="checkbox mt-0.5"
                 />
                 <label
                   htmlFor={id("consent")}
@@ -600,7 +600,7 @@ export function ContactForm({ honeypotName }: { honeypotName: string }) {
             </div>
           </div>
 
-          <div className="mt-9 flex flex-col gap-4 border-t border-line pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="submit"
               disabled={pending}

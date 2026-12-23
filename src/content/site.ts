@@ -87,7 +87,7 @@ export const enginesHeading = "We check your site against what these engines nee
  */
 export const offerLines = {
   noContract: "Fixed prices. No contract, no minimum term, no exit fee.",
-  proof: "Before/after proof: we re-run the audit after the work and send you what changed.",
+  proof: "Before/after proof: we run the audit again after the work and send you what changed.",
 } as const;
 
 /** Small line under the engine strip. */

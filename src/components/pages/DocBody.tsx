@@ -34,7 +34,7 @@ function ItemList({ items }: { items: DocItem[] }) {
           id={item.id ? `item-${item.id.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}` : undefined}
           className="grid gap-1.5 border-b border-line py-4 last:border-b-0 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-8"
         >
-          <dt className="text-[0.9375rem] font-semibold text-ink">{item.label}</dt>
+          <dt className="text-[0.9375rem] font-semibold text-balance text-ink">{item.label}</dt>
           <dd className="text-[0.9375rem] leading-relaxed text-pretty text-ink-2">
             <PlaceholderText value={item.body} />
           </dd>
@@ -45,16 +45,16 @@ function ItemList({ items }: { items: DocItem[] }) {
 }
 
 /**
- * One check group: title, intro, then every check. From md a ruled three-column
- * table (check, what we look for, weight); below md each check is a stacked card.
- * One list serves both layouts, so screen readers hear it once.
+ * One check group: title, intro, then every check as a ruled row. From md the rows
+ * read as a three-column table (check, what we look for, weight); below md the weight
+ * sits beside the name. One list serves both layouts, so screen readers hear it once.
  */
 function GroupBlock({ group, sectionId }: { group: CheckGroup; sectionId: string }) {
   const hid = `${sectionId}-${group.id}`;
   const weighted = group.items.some((i) => i.weight !== undefined);
   return (
     <div role="group" aria-labelledby={hid} className="mt-12 first:mt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ink pb-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line-strong pb-3">
         <h3 id={hid} className="font-serif text-title-lg text-balance text-ink">
           {group.title}
         </h3>
@@ -68,24 +68,23 @@ function GroupBlock({ group, sectionId }: { group: CheckGroup; sectionId: string
         <PlaceholderText value={group.intro} />
       </p>
       {weighted ? (
-        <div aria-hidden className="mt-5 hidden grid-cols-[minmax(0,13rem)_minmax(0,1fr)_5.5rem] gap-6 px-1 text-xs font-medium text-muted md:grid">
+        <div aria-hidden className="mt-5 hidden grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3.5rem] gap-8 text-xs font-medium text-muted md:grid">
           <span>Check</span>
           <span>What we look for</span>
           <span className="text-right">Weight</span>
         </div>
       ) : null}
-      <dl className={cx("grid gap-2 md:gap-0", weighted ? "mt-3 md:mt-2 md:border-t md:border-line" : "mt-5 md:border-t md:border-line")}>
+      <dl className={cx("border-t border-line", weighted ? "mt-5 md:mt-2" : "mt-5")}>
         {group.items.map((item, i) => (
           <div
             key={item.id ?? i}
             id={item.id ? checkAnchor(item.id) : undefined}
             className={cx(
-              "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-xl bg-white p-4 shadow-[inset_0_0_0_1px_var(--color-line)]",
-              "md:items-baseline md:gap-x-6 md:rounded-none md:border-b md:border-line md:bg-transparent md:px-1 md:py-4 md:shadow-none",
-              weighted ? "md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_5.5rem]" : "md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]",
+              "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-1.5 border-b border-line py-4 last:border-b-0 md:gap-x-8",
+              weighted ? "md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3.5rem]" : "md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]",
             )}
           >
-            <dt className="col-start-1 row-start-1 text-[0.9375rem] leading-snug font-semibold text-ink">{item.label}</dt>
+            <dt className="col-start-1 row-start-1 text-[0.9375rem] leading-snug font-semibold text-balance text-ink">{item.label}</dt>
             {item.weight !== undefined ? (
               <dd className="col-start-2 row-start-1 md:col-start-3 md:justify-self-end">
                 <WeightChip weight={item.weight} />
@@ -194,8 +193,8 @@ export function DocBody({
             <section id={faq.id} aria-labelledby={`${faq.id}-h`} className="border-t border-line pt-10">
               {head(faq.id, faq.title, sections.length)}
               <Accordion
-                marker="circle"
-                className="mt-6"
+                // the footer's line follows, so the last question draws none
+                className="mt-6 [&>details:last-child]:border-b-0"
                 items={faq.items.map((f) => ({ title: f.q, content: <p><PlaceholderText value={f.a} /></p> }))}
               />
             </section>

@@ -94,7 +94,7 @@ export function RequestLink({
   const cls = buttonClass({
     variant,
     size: "md",
-    className: cx(pill ? undefined : "h-auto! min-h-11 rounded-control! py-2 whitespace-normal! text-center", className),
+    className: cx(pill ? undefined : "h-auto! min-h-11 rounded-[1.375rem]! py-2 whitespace-normal! text-center", className),
   });
   if (q.sample) {
     return (

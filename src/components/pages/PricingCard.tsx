@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/Icon";
 import { PlaceholderText } from "@/components/ui/PlaceholderText";
-import { PriceText } from "./PriceText";
+import { PriceText, splitPriceParts } from "./PriceText";
 import { PayNow } from "@/components/pay/PayNow";
 import { slugFromHref } from "@/lib/pay";
 
@@ -11,26 +11,18 @@ function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-/** "From $99" -> prefix "From", figure "$99"; "₹3,999 per location" -> figure "₹3,999", suffix "per location". */
-export function splitPriceParts(price: string) {
-  const m = /^(From\s+)?([$₹][\d,]+(?:\.\d+)?)(.*)$/.exec(price.trim());
-  if (!m) return { prefix: "", figure: price.trim(), suffix: "" };
-  return { prefix: (m[1] ?? "").trim(), figure: m[2], suffix: m[3].trim() };
-}
-
 /** How many features show before the rest fold into "Everything included". */
 const VISIBLE_FEATURES = 4;
 
 /**
- * One column of the pricing rate card (signature moment 3, T026). No card chrome:
- * the sheet draws the rules. From md the article is a five-row CSS subgrid of the
- * sheet (name, price, description, features, action), so figures, rules and the first
- * feature sit on one line across side-by-side columns, and stacked columns carry no
- * reserved blank space (R5 #7); "From" sits above the figure in small caps, any
- * suffix ("per location") and the cadence beside it, all tabular. The highlighted
- * tier is marked typographically (white ground, a 2 px accent rule, a text label
- * that also describes it to screen readers), never by colour alone. Actions are
- * quiet text links; the sheet has one primary action below it.
+ * One column of the pricing table (T026): a rule on top, no card. From md the article
+ * is a five-row CSS subgrid of the table (name, price, description, features, action),
+ * so figures, rules and the first feature sit on one line across side-by-side columns,
+ * and stacked columns carry no reserved blank space (R5 #7). "From" sits above the
+ * figure, any suffix ("per location") and the cadence beside it, all tabular. The
+ * highlighted tier has a bright rule and a text label that also describes it to screen
+ * readers, never colour alone. Actions are quiet text links; the page has one primary
+ * action below the table.
  */
 export function PricingCard({
   tier,
@@ -50,7 +42,7 @@ export function PricingCard({
 
   const feature = (f: string) => (
     <li key={f} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-pretty text-ink-2">
-      <Icon name="check" size={16} strokeWidth={2} className="mt-1 shrink-0 text-ink-2" />
+      <Icon name="check" size={16} strokeWidth={2} className="mt-1 shrink-0 text-muted" />
       <PlaceholderText value={f} />
     </li>
   );
@@ -59,16 +51,14 @@ export function PricingCard({
     <article
       aria-labelledby={`${id}-name`}
       aria-describedby={hi ? `${id}-label` : undefined}
-      className={cx("relative flex h-full flex-col p-6 md:row-span-5 md:grid md:grid-rows-subgrid xl:p-7", hi && "bg-white")}
+      className={cx("flex h-full flex-col border-t pt-6 md:row-span-5 md:grid md:grid-rows-subgrid", hi ? "border-ink" : "border-line-strong")}
     >
-      {hi ? <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-accent" /> : null}
       <div className="flex min-h-6 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 id={`${id}-name`} className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-ink">
+        <h3 id={`${id}-name`} className="text-[1.0625rem] font-medium text-ink">
           {tier.name}
         </h3>
         {hi ? (
-          <span id={`${id}-label`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink">
-            <Icon name="eye" size={14} />
+          <span id={`${id}-label`} className="text-sm text-muted">
             {highlightLabel}
           </span>
         ) : null}
@@ -76,7 +66,7 @@ export function PricingCard({
 
       <div className="mt-3 flex flex-col justify-end md:mt-5">
         {price.prefix ? (
-          <span className="text-xs font-semibold tracking-[0.1em] text-muted uppercase">{price.prefix}</span>
+          <span className="text-sm text-muted">{price.prefix}</span>
         ) : null}
         <p className="flex flex-wrap items-baseline gap-x-2">
           <PriceText value={price.figure} className="font-serif text-display-md leading-none text-ink" />
@@ -90,22 +80,22 @@ export function PricingCard({
 
       <div>
         <ul className="mt-5 grid gap-2 border-t border-line pt-5">{shown.map(feature)}</ul>
-      {more.length ? (
-        <details className="group/inc mt-3">
-          <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-sm font-medium text-ink-2 hover:text-ink">
-            Everything included <span className="text-muted tabular-nums">(+{more.length})</span>
-            <span aria-hidden className="text-muted transition-transform duration-200 group-open/inc:rotate-90">
-              ›
-            </span>
-          </summary>
-          <ul className="mt-3 grid gap-2">{more.map(feature)}</ul>
-        </details>
-      ) : null}
+        {more.length ? (
+          <details className="group/inc mt-3">
+            <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-sm font-medium text-ink-2 hover:text-ink">
+              Everything included <span className="text-muted tabular-nums">(+{more.length})</span>
+              <span aria-hidden className="text-muted transition-transform duration-200 group-open/inc:rotate-90">
+                ›
+              </span>
+            </summary>
+            <ul className="mt-3 grid gap-2">{more.map(feature)}</ul>
+          </details>
+        ) : null}
       </div>
 
       <div className="mt-auto grid gap-4 pt-7 md:mt-0 md:self-end">
         <PayNow slug={slugFromHref(tier.cta.href)} price={tier.price} label={tier.name} />
-        <Button href={tier.cta.href} variant="link" icon="arrow-right">
+        <Button href={tier.cta.href} variant="link" icon="arrow-right" className="justify-self-start">
           {tier.cta.label}
           <span className="sr-only">: {tier.name}</span>
         </Button>

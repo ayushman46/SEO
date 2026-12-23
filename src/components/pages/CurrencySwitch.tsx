@@ -43,14 +43,10 @@ const NO_JS_CSS = `
 `;
 
 /**
- * USD / India ₹ segmented switch (WAI-ARIA tabs, automatic activation), styled
- * like the shared Tabs bar. Both price sets are server-rendered; this island
- * only toggles which one is visible. Keyboard: Left/Right (wraps), Home, End,
- * Enter/Space. Roving tabindex.
- *
- * `variant="text"` (T026, the pricing rate card): a header strip with `heading`
- * on the left and the choice set as text on the right (the selected one
- * underlined in ink and accent); panels follow flush, inside the same sheet.
+ * USD / India ₹ switch (WAI-ARIA tabs, automatic activation), set as one centred
+ * line of text with the selected currency underlined in coral. Both price sets are
+ * server-rendered; this island only toggles which one is visible. Keyboard:
+ * Left/Right (wraps), Home, End, Enter/Space. Roving tabindex.
  */
 export function CurrencySwitch({
   label,
@@ -58,14 +54,7 @@ export function CurrencySwitch({
   labels,
   panels,
   className,
-  variant = "segmented",
-  heading,
-  panelClassName,
 }: {
-  variant?: "segmented" | "text";
-  /** left side of the text variant's header strip */
-  heading?: ReactNode;
-  panelClassName?: string;
   /** Accessible name of the tablist. */
   label: string;
   /** Visible lead-in text before the switch. */
@@ -106,35 +95,17 @@ export function CurrencySwitch({
   }
 
   const tabId = (c: Currency) => `currency-tab-${c}`;
-  const text = variant === "text";
 
   return (
     <div data-currency-root="" data-enhanced={enhanced ? "" : undefined} className={className}>
       <style href="noticr-currency-switch" precedence="default">
         {NO_JS_CSS}
       </style>
-      <div
-        className={
-          text
-            ? "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line-strong px-5 py-4 sm:px-7"
-            : "flex flex-wrap items-center gap-x-4 gap-y-3"
-        }
-      >
-        {text && heading ? <div className="text-kicker font-semibold text-ink uppercase">{heading}</div> : null}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className={text ? "text-sm text-muted" : "text-[0.9375rem] text-muted"} aria-hidden>
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span className="text-sm text-muted" aria-hidden>
           {intro}
         </span>
-        <div
-          role="tablist"
-          aria-label={label}
-          aria-orientation="horizontal"
-          className={
-            text
-              ? "inline-flex max-w-full items-center gap-1"
-              : "inline-flex max-w-full items-center gap-1 rounded-pill bg-paper-2 p-1 shadow-[inset_0_0_0_1px_var(--color-line)]"
-          }
-        >
+        <div role="tablist" aria-label={label} aria-orientation="horizontal" className="inline-flex max-w-full items-center gap-1">
           {ORDER.map((c, i) => {
             const selected = c === active;
             return (
@@ -152,23 +123,14 @@ export function CurrencySwitch({
                 onClick={(e) => onClick(e, c)}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className={cx(
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                  text
-                    ? cx(
-                        "inline-flex min-h-10 items-center rounded-sm px-1.5 text-sm font-medium whitespace-nowrap decoration-accent decoration-2 underline-offset-[6px] transition-colors",
-                        selected ? "text-ink underline" : "text-muted hover:text-ink",
-                      )
-                    : cx(
-                        "relative inline-flex h-9 items-center rounded-pill px-4 text-sm font-medium whitespace-nowrap tabular-nums transition-[background-color,color,box-shadow] duration-300 ease-(--ease-paper) sm:h-10 sm:px-5 sm:text-[0.9375rem]",
-                        selected ? "bg-white text-ink shadow-paper" : "text-ink-2 hover:text-ink",
-                      ),
+                  "inline-flex min-h-10 items-center rounded-sm px-1.5 text-sm font-medium whitespace-nowrap decoration-ink underline-offset-[6px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  selected ? "text-ink underline" : "text-muted hover:text-ink",
                 )}
               >
                 {labels[c]}
               </a>
             );
           })}
-        </div>
         </div>
       </div>
 
@@ -183,7 +145,7 @@ export function CurrencySwitch({
           // R6 finding 5: tabIndex -1 makes the panel the focus target when the page opens at its
           // hash (#india-pricing), and Chrome then drew a ring round the whole price table. Tab never
           // lands here (tabIndex -1), and the tabs keep their own ring, so the panel draws none.
-          className={cx(text ? "rounded-md" : "mt-8 rounded-md", "focus:outline-none focus-visible:outline-none", panelClassName)}
+          className="mt-10 rounded-md focus:outline-none focus-visible:outline-none sm:mt-14"
         >
           {panels[c]}
         </div>

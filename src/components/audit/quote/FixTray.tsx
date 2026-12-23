@@ -53,7 +53,7 @@ export function FixTray({ id }: { id: string }) {
       data-fix-tray
       data-lenis-prevent
       aria-labelledby={`${id}-title`}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_-18px_rgb(18_30_60/0.35)] sm:px-6"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-6"
     >
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-x-4">
         <div className="min-w-0 flex-1">

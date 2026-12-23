@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { cx } from "./cx";
 import { watchReveal, whenBelowFold } from "./Reveal";
 
 /**
  * SVG score ring with a count-up. Renders the final value on the server; the
  * count-up only runs when the ring starts below the fold and motion is allowed,
- * and snaps to the final value when the ring is reached by a scroll jump.
+ * and snaps to the final value when the ring is reached by a scroll jump. Printing
+ * always shows the final value: a ring nobody scrolled to is still waiting at 0.
  */
 export function ScoreRing({
   value,
@@ -119,7 +120,8 @@ export function ScoreRing({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={offset}
-          className="stroke-accent"
+          style={{ "--arc": offset } as CSSProperties}
+          className="stroke-accent print:[stroke-dashoffset:var(--arc)]!"
         />
       </svg>
       <div aria-hidden className="absolute inset-0 grid place-items-center text-center">
@@ -128,18 +130,18 @@ export function ScoreRing({
             className={cx("grid font-serif tabular-nums", night ? "text-night-ink" : "text-ink")}
             style={{ fontSize: size * 0.34 }}
           >
-            <span ref={numRef} className="[grid-area:1/1]">
+            <span ref={numRef} className="[grid-area:1/1] print:opacity-100!">
               {display}
             </span>
-            <span ref={tickRef} aria-hidden="true" className="text-center [grid-area:1/1]" />
+            <span ref={tickRef} aria-hidden="true" className="text-center [grid-area:1/1] print:hidden" />
           </span>
           {size >= 96 ? (
             <span
               className={cx(
-                "mt-1 font-medium tracking-wide uppercase",
+                "mt-1",
                 night ? "text-night-muted" : "text-muted",
               )}
-              style={{ fontSize: Math.max(10, size * 0.085) }}
+              style={{ fontSize: Math.max(12, size * 0.1) }}
             >
               {label}
             </span>

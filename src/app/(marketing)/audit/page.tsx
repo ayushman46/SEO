@@ -5,6 +5,7 @@ import { AuditFlow } from "@/components/audit/AuditFlow";
 import { AuditFlowFallback } from "@/components/audit/AuditFlowFallback";
 import { AuditHero, AuditHeroNotes } from "@/components/audit/AuditHero";
 import { AuditSteps } from "@/components/audit/AuditSteps";
+import { LastUpdated } from "@/components/pages/LastUpdated";
 
 export const metadata = pageMetadata.audit;
 
@@ -26,7 +27,7 @@ export default function AuditPage({ searchParams }: { searchParams: SearchParams
     <>
       <JsonLd data={innerPageLd({ name: "Free audit", description: auditPage.metaDescription, path: "/audit" })} />
       <AuditHero />
-      {/* The idle explainer (intro, dateline, how it works) is rendered once, here, and hidden while
+      {/* The idle explainer (intro, how it works, dateline) is rendered once, here, and hidden while
           AuditFlow shows a run, an error or a report (its hidden data-audit-active marker). Passing it
           to both the fallback and the flow put it in the HTML twice, with a duplicate id (R7 #17).
           With a valid ?url= the server still renders the progress state (and the marker). */}
@@ -37,6 +38,7 @@ export default function AuditPage({ searchParams }: { searchParams: SearchParams
         <div className={`${IDLE_RESERVE} group-has-[[data-audit-active]]/audit:hidden`}>
           <AuditHeroNotes />
           <AuditSteps />
+          <LastUpdated />
         </div>
       </div>
     </>

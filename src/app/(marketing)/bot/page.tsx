@@ -55,7 +55,7 @@ export default function BotPage() {
           ...(hasFaqLd ? [faq] : []),
         ]}
       />
-      <PageHero kicker={botPage.kicker} title={botPage.title} intro={botPage.intro} seed={61} compact updated={u} />
+      <PageHero title={botPage.title} intro={botPage.intro} align="left" updated={u} />
       <DocBody
         label={botPage.title}
         sections={botSections}

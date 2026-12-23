@@ -155,7 +155,7 @@ export function EmailGate({
                 setConsent(e.target.checked);
                 if (consentError) setConsentError(null);
               }}
-              className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-accent-600"
+              className="checkbox mt-0.5"
             />
             <label htmlFor={consentId} className="cursor-pointer text-sm leading-relaxed text-pretty text-ink-2">
               {auditEmailGate.consentLabel}

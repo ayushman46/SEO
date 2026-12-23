@@ -32,11 +32,14 @@ export function AuditUrlForm({
   tone = "light",
   className,
   showHelp = true,
+  help = auditForm.help,
   helpAction,
 }: {
   tone?: "light" | "night";
   className?: string;
   showHelp?: boolean;
+  /** the help line under the field, when a page words it differently */
+  help?: string;
   /** a link set on the help line, outside the field's description (e.g. the sample report) */
   helpAction?: ReactNode;
 }) {
@@ -76,8 +79,8 @@ export function AuditUrlForm({
             ? "shadow-[inset_0_0_0_2px_var(--color-critical)]"
             : night
               ? "shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]"
-              : "shadow-[inset_0_0_0_1px_var(--color-line-strong),0_18px_40px_-24px_rgb(18_30_60/0.35)]",
-          "has-[input:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-accent),0_18px_40px_-24px_rgb(18_30_60/0.35)]",
+              : "shadow-[inset_0_0_0_1px_var(--color-line-strong)]",
+          "has-[input:focus-visible]:shadow-[inset_0_0_0_2px_var(--color-accent)]",
         )}
       >
         <div className="flex min-w-0 flex-1 items-center gap-1 pl-3 sm:pl-4">
@@ -96,7 +99,7 @@ export function AuditUrlForm({
             required
             placeholder={auditForm.placeholder}
             aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy(id, { help: showHelp ? auditForm.help : undefined, error: error ?? undefined })}
+            aria-describedby={describedBy(id, { help: showHelp ? help : undefined, error: error ?? undefined })}
             onChange={() => error && setError(null)}
             className={cx(
               "h-12 w-full min-w-0 bg-transparent px-1.5 text-base outline-none placeholder:opacity-100",
@@ -107,7 +110,7 @@ export function AuditUrlForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-accent-600 px-6 text-[0.9375rem] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(17_79_173/0.35)] transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:bg-accent-800 disabled:opacity-70"
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-accent-600 px-6 text-[0.9375rem] font-medium text-white transition-colors hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:bg-accent-800 disabled:opacity-70"
         >
           {pending ? auditForm.submittingLabel : auditForm.submitLabel}
           <Icon name="arrow-right" size={18} />
@@ -121,8 +124,8 @@ export function AuditUrlForm({
         ) : null}
       </div>
       {showHelp ? (
-        <p className={cx("mt-3 text-sm text-pretty", night ? "text-night-muted" : "text-muted")}>
-          <span id={helpId}>{auditForm.help}</span>
+        <p className={cx("mt-4 text-center text-sm text-balance", night ? "text-night-muted" : "text-muted")}>
+          <span id={helpId}>{help}</span>
           {helpAction ? <> {helpAction}</> : null}
         </p>
       ) : null}

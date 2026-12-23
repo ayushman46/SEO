@@ -3,7 +3,7 @@ import type { HomeContent } from "./types";
 
 export const home = {
   hero: {
-    eyebrow: "SEO + GEO audits for startups and local businesses",
+    eyebrow: "SEO and GEO for local businesses and startups",
     title: "Be seen by people and by the machines they ask.",
     // States the offer on the first screen (Fable's ruling 2): free audit, then fixed-price fixes. 40 words max.
     subtitle:
@@ -11,6 +11,39 @@ export const home = {
     primaryCta: { label: "Run a free audit", href: "/audit" },
     secondaryCta: { label: "See services", href: "/services" },
   },
+
+  // The hero showcase: one invented example of the problem (a business missing from an AI answer)
+  // beside what the audit reports. Always rendered with `note`; the names are fictional and it is
+  // never presented as what a real assistant said.
+  showcase: {
+    note: "Illustration",
+    askLabel: "A customer asks an AI assistant",
+    question: "Which dentist near me is open on Saturdays?",
+    answerLead: "Three clinics that fit:",
+    picks: [
+      { name: "Riverside Dental", meta: "Open Saturdays, 9 to 5" },
+      { name: "Oak Street Dental Care", meta: "Open Saturdays, 10 to 2" },
+      { name: "Northgate Family Dentists", meta: "Open Saturdays, 9 to 1" },
+    ],
+    missing: { name: "Your clinic", status: "Not in the answer" },
+    auditLabel: "What the free audit found",
+    host: "your-clinic.example",
+    score: 58,
+    findings: [
+      { severity: "high", title: "AI crawlers are blocked in robots.txt", gain: "+9 pts" },
+      { severity: "high", title: "Opening hours appear only inside an image", gain: "+7 pts" },
+      { severity: "medium", title: "No local business structured data", gain: "+4 pts" },
+    ],
+    cta: { label: "See a full sample report", href: "/sample-report" },
+  },
+
+  // Four facts about the free audit, set as large numerals under the showcase.
+  facts: [
+    { figure: "1 min", label: "Typical time for a free audit" },
+    { figure: "6", label: "Pages read on every audit" },
+    { figure: "6", label: "AI crawlers simulated against your server" },
+    { figure: "0", label: "Emails needed to see your scores" },
+  ],
 
   // The line between hairlines above the engine strip (v1.1 layout, T033). States what the audit is
   // made of; it does not claim to report how you appear in any engine.
@@ -165,6 +198,38 @@ export const home = {
     },
   ],
 
+  // Round 4 research (docs/MARKET_RESEARCH_4_LOCAL.md): for a local business the map results and
+  // AI answers lean on the same four things. Every point is in the scope of "Local AI visibility
+  // setup" (src/content/services.ts); nothing here promises a ranking or a mention.
+  local: {
+    kicker: "For local businesses",
+    title: "Clinics, salons and trades are found through four things",
+    body: "Google Maps and AI assistants read your business profile, your reviews, your listings and your own pages. The Local AI visibility setup puts all four in order for one location.",
+    points: [
+      {
+        icon: "eye",
+        title: "One set of facts",
+        body: "A single fact sheet with your name, address, phone, hours and services, and every profile made to match it.",
+      },
+      {
+        icon: "link",
+        title: "The profiles that get read",
+        body: "Google Business Profile, Bing Places, Apple Business, and Yelp or your local equivalent such as Justdial.",
+      },
+      {
+        icon: "sparkles",
+        title: "A review plan",
+        body: "Your reviews against three competitors, and wording for asking every customer. No incentives and no filtering.",
+      },
+      {
+        icon: "file",
+        title: "Pages a machine can quote",
+        body: "Services, location and common questions in plain text, with local business structured data.",
+      },
+    ],
+    cta: { label: "See the local setup", href: "/services#local-ai-setup" },
+  },
+
   howItWorks: {
     kicker: "How it works",
     title: "From web address to a ranked fix list in three steps",
@@ -203,13 +268,6 @@ export const home = {
     title: "Start free, then pay a fixed price",
     body: "The audit is free. Each paid service has a published price or starting price, and you see the total in writing before you pay.",
     cta: { label: "See pricing", href: "/pricing" },
-  },
-
-  nightSky: {
-    kicker: "AI search",
-    title: "Check whether AI assistants can read your site",
-    body: "In about a minute the free audit shows what stops them reading and quoting your pages, and what to change.",
-    cta: { label: "Check my site", href: "/audit" },
   },
 
   faq: [

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo/metadata";
 
-// /design-preview is not disallowed: its page sets noindex, nofollow, and crawlers must be able to fetch it to see that (R7 #19).
 const DISALLOW = ["/admin", "/api/"];
 
 /**

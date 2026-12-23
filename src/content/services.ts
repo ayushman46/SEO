@@ -172,7 +172,7 @@ export const services = [
     name: "Travel visibility starter",
     tagline: "For homestays, guesthouses, cafés, camps and activity schools that want more guests to book direct.",
     description:
-      "We tidy your Google Business Profile, write one fact sheet and FAQ page for your site, and make your prices, check-in times and location read the same on your site and up to 3 listing sites such as Booking.com, Airbnb or MakeMyTrip. Then we check that AI crawlers can reach your site and re-check everything after 30 days. For one property and its website.",
+      "We tidy your Google Business Profile, write one fact sheet and FAQ page for your site, and make your prices, check-in times and location read the same on your site and up to 3 listing sites such as Booking.com, Airbnb or MakeMyTrip. Then we check that AI crawlers can reach your site, and check everything again after 30 days. For one property and its website.",
     deliverables: [
       "Google Business Profile tidy-up: categories, opening or check-in hours, photo guidance, and your booking and WhatsApp links",
       "A fact sheet and FAQ page for your site that answers what guests ask: price per night, check-in time, distance to the beach or ghat, parking and pets",

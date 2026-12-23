@@ -199,7 +199,7 @@ function CompetitorList({
 }) {
   return (
     <div className="min-w-0">
-      <h4 className="text-kicker font-semibold text-muted uppercase">{title}</h4>
+      <h4 className="text-sm font-medium text-ink">{title}</h4>
       {items.length > 0 ? (
         <ol className="mt-3 space-y-2.5">
           {items.map((c) => {

@@ -19,8 +19,8 @@ const FACT_STATUSES: FactStatus[] = ["clear", "vague", "missing"];
 
 /** Draft order in the full report: page basics first, then files and schema. */
 export const DRAFT_ORDER: (keyof AiDrafts)[] = ["title", "metaDescription", "answerParagraph", "organizationJsonLd", "llmsTxt"];
-/** Drafts that are code/files: keep line breaks and scroll sideways instead of wrapping. */
-const CODE_DRAFTS = new Set<keyof AiDrafts>(["organizationJsonLd", "llmsTxt"]);
+/** Drafts that are code: keep the lines as they are and scroll sideways instead of wrapping. */
+const CODE_DRAFTS = new Set<keyof AiDrafts>(["organizationJsonLd"]);
 
 const isDraftKey = (k: string): k is keyof AiDrafts => Object.prototype.hasOwnProperty.call(auditDraftCopy, k);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -93,7 +93,7 @@ function Readback({ ai }: { ai: Pick<PartialAiInsights, "readback" | "businessTy
         <BusinessType value={ai.businessType} />
         {readback ? (
           <figure className="mt-4">
-            <figcaption className="text-kicker font-semibold text-ink-2 uppercase">{auditAiCopy.readbackLabel}</figcaption>
+            <figcaption className="text-sm font-medium text-ink">{auditAiCopy.readbackLabel}</figcaption>
             <blockquote className="mt-2 border-l-2 border-accent pl-4 font-serif text-title text-pretty text-ink [overflow-wrap:anywhere]">
               {readback}
             </blockquote>
@@ -109,9 +109,9 @@ function QuestionItem({ q, hostname, withSource }: { q: AiQuestion; hostname?: s
   const href = withSource && q.sourceUrl ? safeHref(q.sourceUrl) : null;
   const note = str(q.note).trim();
   return (
-    <li className="rounded-xl bg-white p-4 shadow-[inset_0_0_0_1px_var(--color-line)]">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <p className="min-w-0 text-[0.9375rem] leading-snug font-medium text-ink [overflow-wrap:anywhere]">{str(q.question)}</p>
+    <li className="py-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+        <p className="min-w-0 text-[0.9375rem] leading-snug font-medium text-pretty text-ink [overflow-wrap:anywhere]">{str(q.question)}</p>
         <span className="shrink-0">
           <AnsweredBadge answered={q.answered} />
         </span>
@@ -135,7 +135,9 @@ function QuestionItem({ q, hostname, withSource }: { q: AiQuestion; hostname?: s
   );
 }
 
-const kicker = "text-kicker font-semibold text-ink-2 uppercase";
+const groupLabel = "text-sm font-medium text-ink";
+/** One panel with a line between the questions, like the key facts. */
+const questionList = "mt-4 divide-y divide-line rounded-card bg-white px-4 shadow-[inset_0_0_0_1px_var(--color-line)]";
 
 /**
  * Partial report card: readback, business type, clarity, fact counts, two sample questions and
@@ -174,7 +176,7 @@ export function AiPartialCard({
       </div>
 
       <div className="mt-7">
-        <h4 id={ids.facts} className={kicker}>
+        <h4 id={ids.facts} className={groupLabel}>
           {auditAiCopy.factsTitle}
         </h4>
         <ul aria-labelledby={ids.facts} className="mt-3 flex flex-wrap gap-2">
@@ -191,11 +193,11 @@ export function AiPartialCard({
 
       {samples.length > 0 ? (
         <div className="mt-7">
-          <h4 id={ids.questions} className={kicker}>
+          <h4 id={ids.questions} className={groupLabel}>
             {auditAiCopy.questionsTitle}
           </h4>
           <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted">{auditAiCopy.questionsIntro}</p>
-          <ul className="mt-4 space-y-2">
+          <ul className={cx(questionList, "sm:px-5")}>
             {samples.map((q, i) => (
               <QuestionItem key={i} q={q} withSource={false} />
             ))}
@@ -205,7 +207,7 @@ export function AiPartialCard({
 
       {hasLocked ? (
         <div className="mt-7 rounded-xl bg-paper p-4 shadow-[inset_0_0_0_1px_var(--color-line)] sm:p-5">
-          <h4 id={ids.locked} className={cx(kicker, "flex items-center gap-2")}>
+          <h4 id={ids.locked} className={cx(groupLabel, "flex items-center gap-2")}>
             <Icon name="lock" size={14} className="shrink-0" />
             {auditAiCopy.lockedTitle}
           </h4>
@@ -269,15 +271,24 @@ function DraftBlock({ draftKey, text, idPrefix }: { draftKey: keyof AiDrafts; te
         <CopyButton text={text} label={copy.label} />
       </div>
       {/* Plain text only: React escapes it, so markup in a draft shows literally. */}
-      <pre
-        tabIndex={0}
-        className={cx(
-          "mt-4 max-h-96 max-w-full overflow-auto rounded-xl bg-paper p-4 font-mono text-[0.8125rem] leading-relaxed text-ink shadow-[inset_0_0_0_1px_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-          code ? "whitespace-pre" : "whitespace-pre-wrap [overflow-wrap:anywhere]",
-        )}
-      >
-        <code>{text}</code>
-      </pre>
+      <div className="relative mt-4">
+        <pre
+          tabIndex={0}
+          className={cx(
+            "max-w-full overflow-auto rounded-xl bg-paper p-4 font-mono text-[0.8125rem] leading-relaxed text-ink shadow-[inset_0_0_0_1px_var(--color-line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+            code ? "max-h-96 pb-12 whitespace-pre" : "whitespace-pre-wrap [overflow-wrap:anywhere]",
+          )}
+        >
+          <code>{text}</code>
+        </pre>
+        {/* the box scrolls; the fade shows there is more, and pb-12 lets the last line clear it */}
+        {code ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-px bottom-px h-12 rounded-b-xl bg-linear-to-t from-paper print:hidden"
+          />
+        ) : null}
+      </div>
     </article>
   );
 }
@@ -326,7 +337,7 @@ export function AiFullSection({ ai, hostname, idPrefix }: { ai: AiInsights; host
             <span className="font-sans text-sm font-medium text-muted tabular-nums">{questions.length}</span>
           </h5>
           <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted">{auditAiCopy.questionsIntro}</p>
-          <ul className="mt-4 space-y-2">
+          <ul className={cx(questionList, "sm:px-6")}>
             {questions.map((q, i) => (
               <QuestionItem key={i} q={q} hostname={hostname} withSource />
             ))}

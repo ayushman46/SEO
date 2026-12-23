@@ -55,9 +55,9 @@ export function SectionHeading({
       {body ? (
         <p
           className={cx(
-            "mt-5 text-[1.0625rem] leading-relaxed text-pretty",
+            "mt-5 text-[1.0625rem] leading-relaxed",
             measure === "wide" ? "max-w-2xl" : "max-w-[60ch]",
-            align === "center" && "mx-auto",
+            align === "center" ? "mx-auto text-balance" : "text-pretty",
             night ? "text-night-muted" : "text-muted",
           )}
         >

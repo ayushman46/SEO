@@ -47,12 +47,12 @@ export function ExportBar({ result, headingId, className }: { result: AuditResul
           : done === "failed"
             ? auditExportCopy.copyFailed
             : "";
-  const btn = buttonClass({ variant: "secondary", size: "sm", className: "h-auto! min-h-9 w-full justify-start rounded-control! py-2 text-left whitespace-normal! sm:w-auto" });
+  const btn = buttonClass({ variant: "secondary", size: "sm", className: "h-auto! min-h-9 w-full rounded-[1.125rem]! py-2 text-center text-balance whitespace-normal!" });
 
   return (
     <section
       aria-labelledby={headingId}
-      className={cx("rounded-panel bg-white p-5 shadow-paper ring-1 ring-ink/[0.04] sm:p-7", className)}
+      className={cx("rounded-panel bg-white p-5 pb-1 shadow-paper ring-1 ring-ink/[0.04] sm:p-7 sm:pb-2", className)}
     >
       <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0 xl:max-w-md">
@@ -61,7 +61,7 @@ export function ExportBar({ result, headingId, className }: { result: AuditResul
           </h4>
           <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted">{auditExportCopy.helper}</p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <div className="grid gap-2 sm:max-w-[21rem] xl:w-[21rem] xl:shrink-0">
           <button type="button" className={btn} onClick={() => void copy("tickets")}>
             <Icon name={done === "tickets" ? "check" : "list"} size={15} className="shrink-0" />
             {auditExportCopy.copyTickets}
@@ -80,7 +80,7 @@ export function ExportBar({ result, headingId, className }: { result: AuditResul
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className={cx("mt-3 min-h-5 text-sm", done === "failed" ? "text-critical" : "text-pass")}
+        className={cx("mt-1.5 min-h-5 text-sm", done === "failed" ? "text-critical" : "text-pass")}
       >
         {message}
       </p>

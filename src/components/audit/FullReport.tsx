@@ -63,7 +63,7 @@ function Vitals({ cwv }: { cwv: CoreWebVitals | null }) {
               <span className="text-[0.8125rem] leading-snug font-medium text-ink-2">
                 {auditUi.cwvMetrics[key]} <span className="text-muted">({key.toUpperCase()})</span>
               </span>
-              <span className="flex flex-wrap items-end justify-between gap-2">
+              <span className="flex items-end justify-between gap-2.5 min-[420px]:flex-col min-[420px]:items-start">
                 <span className="font-serif text-display-sm leading-none text-ink tabular-nums">{formatMetric(key, value)}</span>
                 <span className={cx("rounded-pill px-2 py-0.5 text-xs font-semibold", ratingTone[rating])}>
                   {auditUi.cwvRatings[rating]}
@@ -139,7 +139,7 @@ function Pages({ pages, hostname }: { pages: PageSummary[]; hostname: string }) 
               <tr key={p.url}>
                 <th scope="row" className={cx("py-3 pr-3 pl-4 text-left align-top font-normal", line)}>
                   <PageLink page={p} hostname={hostname} />
-                  <span className={cx("mt-0.5 block truncate text-xs", p.title ? "text-muted" : "text-high")}>
+                  <span className={cx("mt-0.5 block text-xs text-pretty [overflow-wrap:anywhere]", p.title ? "text-muted" : "text-high")}>
                     {p.title ?? auditUi.noTitle}
                   </span>
                 </th>
@@ -217,7 +217,7 @@ export function FullReport({
   const hasNotes = result.notes.length > 0 || result.truncated;
   const toc = [
     { id: ids.issues, label: auditUi.allIssuesTitle, count: result.issues.length },
-    { id: ids.export, label: auditExportCopy.title },
+    { id: ids.export, label: auditExportCopy.shortTitle },
     ...(result.issues.length ? [{ id: ids.quote, label: auditQuoteCopy.title }] : []),
     ...(ai ? [{ id: ids.ai, label: auditAiCopy.fullTitle }] : []),
     { id: ids.cwv, label: auditUi.cwvTitle },
@@ -240,9 +240,12 @@ export function FullReport({
       {/* phones and tablets: the same contents as a sticky, horizontally scrolling chip row */}
       <nav
         aria-label={auditUi.fullReportTitle}
-        className="sticky top-(--nav-h) z-30 -mx-4 bg-paper/95 px-4 py-2 sm:-mx-6 sm:px-6 lg:hidden"
+        className="sticky top-(--nav-h) z-30 -mx-4 bg-white/95 py-1 sm:-mx-6 lg:hidden print:hidden"
       >
-        <ul className="flex gap-2 overflow-x-auto pb-1">
+        {/* The row carries the padding, so chips scroll off the screen edge and focus rings are not cut.
+            relative: keeps the sr-only commas inside the scroller, or they widen the page on phones.
+            The fade at the right edge says there is more to swipe to; pr-12 lets the last chip clear it. */}
+        <ul className="relative flex scroll-px-4 gap-2 overflow-x-auto mask-r-from-[calc(100%-3rem)] py-1.5 pr-12 pl-4 sm:scroll-px-6 sm:pl-6">
           {toc.map((t) => (
             <li key={t.id} className="shrink-0">
               <a
@@ -270,7 +273,7 @@ export function FullReport({
                 href={`#${t.id}`}
                 className="-ml-px flex items-baseline justify-between gap-2 border-l border-transparent py-1.5 pr-1 pl-4 text-sm text-muted transition-colors hover:border-ink hover:text-ink"
               >
-                {t.label}
+                <span className="text-balance">{t.label}</span>
                 {typeof t.count === "number" ? (
                   <>
                     <span className="sr-only">, </span>
@@ -293,7 +296,7 @@ export function FullReport({
             const gid = `${ids.issues}-${g.category}`;
             return (
               <div key={g.category} role="group" aria-labelledby={gid}>
-                <h5 id={gid} className="scroll-mt-14 border-b border-ink pb-3 text-kicker font-semibold text-ink uppercase lg:scroll-mt-0">
+                <h5 id={gid} className="scroll-mt-14 border-b border-line-strong pb-3 text-[1.0625rem] font-medium text-ink lg:scroll-mt-0">
                   {auditUi.categoryIssues(auditResultCopy.categoryLabels[g.category], g.count)}
                 </h5>
                 {g.count === 0 ? (
@@ -308,7 +311,7 @@ export function FullReport({
                           </Badge>
                           <span className="tabular-nums">{s.issues.length}</span>
                         </p>
-                        <ul className="space-y-3">
+                        <ul className="divide-y divide-line rounded-card bg-white shadow-paper ring-1 ring-ink/[0.04]">
                           {s.issues.map((issue) => (
                             <li key={issue.id}>
                               <IssueCard
@@ -316,6 +319,7 @@ export function FullReport({
                                 hostname={result.hostname}
                                 headingLevel={6}
                                 collapsible
+                                flush
                                 ticket={toTicketsMarkdown({ ...result, issues: [issue] })}
                               />
                             </li>

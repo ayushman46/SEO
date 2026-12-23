@@ -5,21 +5,23 @@ import { cx } from "@/components/ui/cx";
 /**
  * A price string that may contain "[PLACEHOLDER…]" markers and a rupee sign.
  * The loaded Latin subsets of Instrument Serif and Inter have no "₹" glyph, so
- * the sign is set in the system sans (which has it on every current platform)
- * at a slightly smaller size, instead of falling back mid-word to a random
- * serif. Digits use tabular numerals so the ladders line up.
+ * the sign is set in the system sans (which has it on every current platform),
+ * instead of falling back mid-word to a random serif. Its size puts it level with
+ * the digits; beside the thin serif ones it goes light, so it does not read as bold.
+ * Digits use tabular numerals so the ladders line up.
  */
 export function PriceText({ value, tone = "light", className }: { value: string; tone?: "light" | "night"; className?: string }) {
   if (!value.includes("₹")) {
     return <PlaceholderText value={value} tone={tone} className={cx("tabular-nums", className)} />;
   }
   const parts = value.split("₹");
+  const weight = className?.includes("font-serif") ? "font-light" : "font-normal";
   return (
     <span className={cx("tabular-nums", className)}>
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 ? (
-            <span className="mr-[0.04em] font-sans text-[0.78em] font-normal">
+            <span className={cx("mr-[0.04em] font-sans text-[0.96em]", weight)}>
               ₹
             </span>
           ) : null}
@@ -47,4 +49,11 @@ export function QualifiedPriceText({ value, className }: { value: string; classN
       </span>
     </span>
   );
+}
+
+/** "From $99" -> prefix "From", figure "$99"; "₹3,999 per location" -> figure "₹3,999", suffix "per location". */
+export function splitPriceParts(price: string) {
+  const m = /^(From\s+)?([$₹][\d,]+(?:\.\d+)?)(.*)$/.exec(price.trim());
+  if (!m) return { prefix: "", figure: price.trim(), suffix: "" };
+  return { prefix: (m[1] ?? "").trim(), figure: m[2], suffix: m[3].trim() };
 }

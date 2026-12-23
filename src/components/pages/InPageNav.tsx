@@ -6,7 +6,7 @@ import { cx } from "@/components/ui/cx";
 export type InPageNavItem = { id: string; label: string };
 
 /**
- * "On this page" navigation. Below lg it is a static block (chips or a list);
+ * "On this page" navigation. Below lg it is a static block (two columns or a list);
  * from lg it is sticky beside the content. Marks the section currently in view
  * with aria-current. Plain anchor links, so it works without JavaScript.
  */
@@ -14,7 +14,7 @@ export function InPageNav({
   items,
   label,
   heading,
-  variant = "chips",
+  variant = "columns",
   className,
 }: {
   items: InPageNavItem[];
@@ -22,8 +22,8 @@ export function InPageNav({
   label: string;
   /** small visible heading */
   heading: string;
-  /** mobile presentation: wrapped chips (services) or a numbered list (legal) */
-  variant?: "chips" | "list";
+  /** below lg: plain links in two columns (services) or a numbered list (documents) */
+  variant?: "columns" | "list";
   className?: string;
 }) {
   const [active, setActive] = useState<string | null>(null);
@@ -55,13 +55,11 @@ export function InPageNav({
 
   return (
     <nav aria-label={label} className={cx("lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start", className)}>
-      <p className="mb-3 text-kicker font-semibold text-muted uppercase">{heading}</p>
+      <p className="mb-3 text-[0.9375rem] font-medium text-ink">{heading}</p>
       <ol
         className={cx(
-          list
-            ? "grid gap-0.5 rounded-card bg-paper p-2 lg:bg-transparent lg:p-0"
-            : "flex flex-wrap gap-2 lg:grid lg:gap-0.5",
-          "lg:border-l lg:border-line",
+          "grid gap-0.5 lg:grid-cols-1 lg:border-l lg:border-line",
+          !list && "grid-cols-2 gap-x-6 sm:grid-cols-3",
         )}
       >
         {items.map((item, i) => {
@@ -72,26 +70,21 @@ export function InPageNav({
                 href={`#${item.id}`}
                 aria-current={current ? "location" : undefined}
                 className={cx(
-                  "group flex gap-3 text-[0.9375rem] leading-snug transition-colors duration-200",
-                  list
-                    ? "items-baseline rounded-control px-3 py-2.5 text-ink-2 hover:bg-white hover:text-ink"
-                    : "min-h-9 items-center rounded-pill bg-white px-4 py-2 text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line-strong)] hover:text-ink lg:items-baseline",
-                  // desktop: a quiet vertical rail with a blue marker for the current section
-                  "lg:relative lg:-ml-px lg:min-h-0 lg:rounded-l-none lg:rounded-r-control lg:border-l-2 lg:border-transparent lg:bg-transparent lg:px-4 lg:py-2 lg:shadow-none lg:hover:bg-transparent",
+                  "group flex items-baseline gap-3 rounded-sm py-2 text-[0.9375rem] leading-snug text-muted transition-colors duration-200 hover:text-ink",
+                  // desktop: a quiet vertical rail with a coral marker for the current section
+                  "lg:relative lg:-ml-px lg:rounded-l-none lg:rounded-r-control lg:border-l-2 lg:border-transparent lg:px-4",
                   "aria-[current=location]:lg:border-accent aria-[current=location]:lg:text-ink aria-[current=location]:lg:font-medium",
                 )}
               >
-                <span
-                  aria-hidden
-                  className={cx(
-                    "font-serif text-[1.0625rem] leading-none text-muted tabular-nums",
-                    !list && "hidden lg:inline",
-                    current && "lg:text-accent-ink",
-                  )}
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span>{item.label}</span>
+                {list ? (
+                  <span
+                    aria-hidden
+                    className={cx("font-serif text-[1.0625rem] leading-none text-muted tabular-nums", current && "lg:text-accent-ink")}
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                ) : null}
+                <span className="text-balance">{item.label}</span>
               </a>
             </li>
           );

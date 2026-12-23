@@ -1,10 +1,8 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { home } from "@/content/home";
 import type { FeatureItem } from "@/content/types";
-import { FeatureCollage, FloatingCard } from "@/components/collage/FeatureCollage";
 import { Container } from "@/components/ui/Container";
 import { cx } from "@/components/ui/cx";
-import { Icon } from "@/components/ui/Icon";
 import { IssueRow } from "@/components/ui/IssueRow";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { Tabs, TabsAsideSlot, type TabItem } from "@/components/ui/Tabs";
@@ -59,25 +57,18 @@ export function FeatureList({
   );
 }
 
-/**
- * The home's v1.1 feature list (restored in T033): every bullet with an icon
- * tile, two columns from sm. The hairline FeatureList above stays for other uses.
- */
-function IconFeatureList({ items, className }: { items: FeatureItem[]; className?: string }) {
+/** Example card for the tab aside: a white card on the paper panel, always labelled "Example". */
+function FloatingCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <ul className={cx("grid gap-x-8 gap-y-7 sm:grid-cols-2", className)}>
-      {items.map((item) => (
-        <li key={item.title} className="flex gap-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-paper text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">
-            <Icon name={item.icon} size={20} />
-          </span>
-          <div className="min-w-0">
-            <h4 className="text-[0.9875rem] font-semibold text-ink">{item.title}</h4>
-            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-pretty text-muted">{item.body}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="rounded-card bg-white p-5 text-ink shadow-float">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold">{title}</p>
+        <span className="rounded-pill bg-paper px-2 py-0.5 text-xs font-medium tracking-wide text-muted uppercase">
+          Example
+        </span>
+      </div>
+      <div className="mt-4">{children}</div>
+    </div>
   );
 }
 
@@ -248,7 +239,7 @@ export function FeatureTabs() {
         <div>
           <h3 className="max-w-xl font-serif text-display-sm text-balance text-ink">{tab.title}</h3>
           <p className="mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-pretty text-muted">{tab.body}</p>
-          <IconFeatureList items={tab.bullets} className="mt-9" />
+          <FeatureList items={tab.bullets} visible={4} className="mt-9" />
         </div>
       ),
       aside: <Card />,
@@ -256,23 +247,26 @@ export function FeatureTabs() {
   });
 
   return (
-    <section aria-labelledby="features-title" className="relative overflow-clip py-16 sm:py-22">
+    <section aria-labelledby="features-title" className="py-16 sm:py-24">
       <Container>
-        <h2 id="features-title" className="sr-only">
+        <h2 id="features-title" className="max-w-3xl font-serif text-display-md text-balance text-ink">
           What the audit checks
         </h2>
-        {/* One shared collage; only the floating card swaps with the tab. */}
-        <Tabs
-          items={items}
-          label="Audit areas"
-          layout="split"
-          tone="accent"
-          asideFrame={
-            <FeatureCollage seed={9}>
-              <TabsAsideSlot />
-            </FeatureCollage>
-          }
-        />
+        {/* One shared paper panel; only the example card swaps with the tab. */}
+        <div className="mt-10">
+          <Tabs
+            items={items}
+            label="Audit areas"
+            layout="split"
+            asideFrame={
+              <div aria-hidden className="grid min-h-[22rem] place-items-center rounded-panel bg-paper p-6 shadow-[inset_0_0_0_1px_var(--color-line)] sm:p-10">
+                <div className="w-full max-w-[22.5rem]">
+                  <TabsAsideSlot />
+                </div>
+              </div>
+            }
+          />
+        </div>
       </Container>
     </section>
   );

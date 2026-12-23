@@ -3,11 +3,10 @@ import { cx } from "./cx";
 export type Step = { title: string; body?: string };
 
 /**
- * The one "numbered steps" pattern (T026): a hairline in ink, a muted serif
- * numeral, a semibold title and an optional line of body. `layout="row"` puts
- * them side by side from md (pricing, audit, contact); `"list"` stacks them as
- * plain lines (the home sample-report column). Copes with any count: the row
- * grid uses as many columns as there are steps, up to four.
+ * The one "numbered steps" pattern (T026): a hairline, a muted serif numeral, a
+ * medium title and an optional line of body. `layout="row"` puts them side by side
+ * from md (pricing, audit); `"list"` stacks them (the contact page's side column).
+ * Copes with any count: the row grid uses as many columns as there are steps, up to four.
  */
 export function Steps({
   steps,
@@ -26,20 +25,20 @@ export function Steps({
     Math.min(steps.length, 4)
   ];
   return (
-    <ol className={cx(layout === "row" ? cx("grid gap-8 md:gap-6", cols) : "grid gap-5", className)}>
+    <ol className={cx(layout === "row" ? cx("grid gap-9 md:gap-10", cols) : "grid gap-5", className)}>
       {steps.map((step, i) => (
         <li
           key={step.title}
           className={cx(
-            "border-t border-ink",
-            layout === "row" ? "pt-5" : "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 pt-4",
+            "border-t border-line",
+            layout === "row" ? "pt-6" : "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 pt-4",
           )}
         >
           <span aria-hidden className="font-serif text-title leading-none text-muted tabular-nums">
             {String(i + 1).padStart(2, "0")}
           </span>
           <div className={layout === "row" ? "mt-3" : undefined}>
-            <H className="text-[1.0625rem] font-semibold text-ink">
+            <H className="text-[1.0625rem] font-medium text-ink">
               <span className="sr-only">Step {i + 1}: </span>
               {step.title}
             </H>

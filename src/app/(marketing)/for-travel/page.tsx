@@ -8,9 +8,10 @@ import {
   travelPage,
   travelWhoInstead,
 } from "@/content/travel";
-import { JsonLd, lastUpdated } from "@/lib/seo";
+import { JsonLd } from "@/lib/seo";
 import { AuditUrlForm } from "@/components/home/AuditUrlForm";
 import { ClosingCta } from "@/components/pages/ClosingCta";
+import { LastUpdated } from "@/components/pages/LastUpdated";
 import { PageHero } from "@/components/pages/PageHero";
 import { PriceText } from "@/components/pages/PriceText";
 import { Accordion } from "@/components/ui/Accordion";
@@ -23,89 +24,76 @@ import { travelJsonLd, travelMetadata } from "./seo";
 export const metadata = travelMetadata;
 
 export default function ForTravelPage() {
-  const u = lastUpdated();
   return (
     <>
       <JsonLd data={travelJsonLd()} />
-      <PageHero
-        kicker={travelPage.kicker}
-        title={travelPage.title}
-        intro={travelPage.intro}
-        motif="eye"
-        seed={23}
-        updated={u}
-      >
-        <div className="w-full max-w-2xl">
-          <AuditUrlForm />
-          <p className="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-pretty text-muted">{travelHeroNote.body}</p>
-          <div className="mt-4">
-            <Button href={travelHeroNote.packageLink.href} variant="link" icon="arrow-right">
+      <PageHero title={travelPage.title} intro={travelPage.intro}>
+        <div className="w-full">
+          <AuditUrlForm className="mx-auto max-w-lg" />
+          <p className="mx-auto mt-10 max-w-[60ch] text-[0.9375rem] leading-relaxed text-balance text-muted">{travelHeroNote.body}</p>
+          <p className="mt-6">
+            <Button href={travelHeroNote.packageLink.href} variant="secondary">
               {travelHeroNote.packageLink.label}
             </Button>
-          </div>
+          </p>
         </div>
       </PageHero>
 
-      <section aria-labelledby="travel-checks-title" className="pt-16 pb-16 sm:pt-24 sm:pb-24">
+      <section aria-labelledby="travel-checks-title" className="pt-20 pb-16 sm:pt-32 sm:pb-24">
         <Container>
-          <SectionHeading
-            id="travel-checks-title"
-            kicker={travelChecks.kicker}
-            title={travelChecks.title}
-            body={travelChecks.intro}
-          />
-          <ul className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+          <SectionHeading id="travel-checks-title" align="center" size="lg" title={travelChecks.title} body={travelChecks.intro} />
+          <ul className="mx-auto mt-12 max-w-4xl border-t border-line sm:mt-16">
             {travelChecks.items.map((check) => (
-              <li key={check.title} className="border-t border-ink pt-6">
-                <Icon name={check.icon} size={22} className="text-ink-2" />
-                <h3 className="mt-4 text-[1.0625rem] font-semibold tracking-[-0.01em] text-ink">{check.title}</h3>
-                <p className="mt-2 text-[0.9375rem] leading-relaxed text-pretty text-muted">{check.body}</p>
+              <li
+                key={check.title}
+                className="grid gap-x-14 gap-y-2 border-b border-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"
+              >
+                <h3 className="text-[1.0625rem] font-medium text-pretty text-ink">{check.title}</h3>
+                <p className="text-[0.9375rem] leading-relaxed text-pretty text-muted">{check.body}</p>
               </li>
             ))}
           </ul>
         </Container>
       </section>
 
-      <section aria-labelledby="travel-instead-title" className="border-t border-line-strong">
-        <div className="paper-grain bg-paper py-16 sm:py-24">
-          <Container className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <SectionHeading id="travel-instead-title" kicker={travelWhoInstead.kicker} title={travelWhoInstead.title} />
-            <div className="grid gap-5">
-              {travelWhoInstead.paragraphs.map((p) => (
-                <p key={p} className="max-w-[66ch] text-[1.0625rem] leading-relaxed text-pretty text-ink-2">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </Container>
-        </div>
+      <section aria-labelledby="travel-instead-title" className="py-16 sm:py-24">
+        <Container>
+          <SectionHeading id="travel-instead-title" align="center" size="lg" title={travelWhoInstead.title} />
+          <div className="mx-auto mt-8 grid max-w-[62ch] gap-5 sm:mt-10">
+            {travelWhoInstead.paragraphs.map((p) => (
+              <p key={p} className="text-[1.0625rem] leading-relaxed text-pretty text-muted">
+                {p}
+              </p>
+            ))}
+          </div>
+        </Container>
       </section>
 
       <section id={travelPackage.id} aria-labelledby="travel-package-title" className="py-16 sm:py-24">
-        <Container className="grid gap-10 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:gap-14">
-          <div className="min-w-0">
-            <SectionHeading id="travel-package-title" kicker={travelPackage.kicker} title={travelPackage.title} />
-            <p className="mt-8 border-t border-line pt-4">
-              <span className="block text-xs tracking-[0.08em] text-muted uppercase">{travelPackage.priceLabel}</span>
-              <PriceText value={travelPackage.price} className="mt-1 block font-serif text-title-lg text-ink" />
+        <Container>
+          <SectionHeading id="travel-package-title" align="center" size="lg" title={travelPackage.title} body={travelPackage.summary}>
+            <p className="mt-9">
+              <span className="sr-only">{travelPackage.priceLabel}: </span>
+              <PriceText value={travelPackage.price} className="font-serif text-display-md text-ink" />
             </p>
-            <p className="mt-3 max-w-[44ch] text-[0.9375rem] leading-relaxed text-pretty text-muted">{travelPackage.priceNote}</p>
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Button href={travelPackage.cta.href} icon="arrow-right">
+            <p className="mx-auto mt-2 max-w-[52ch] text-[0.9375rem] leading-relaxed text-balance text-muted">
+              {travelPackage.priceNote}
+            </p>
+            <div className="mt-8 flex flex-col items-center justify-center gap-x-6 gap-y-5 sm:flex-row">
+              <Button href={travelPackage.cta.href} size="lg" icon="arrow-right" className="max-sm:w-full">
                 {travelPackage.cta.label}
               </Button>
               <Button href={travelPackage.secondaryCta.href} variant="link">
                 {travelPackage.secondaryCta.label}
               </Button>
             </div>
-          </div>
-          <div className="min-w-0">
-            <p className="max-w-[66ch] text-[1.0625rem] leading-relaxed text-pretty text-muted">{travelPackage.summary}</p>
-            <h3 className="mt-8 border-t border-line pt-5 text-kicker font-semibold text-muted uppercase">What you get</h3>
-            <ul className="mt-4 grid gap-2.5">
+          </SectionHeading>
+          <div className="mx-auto mt-12 max-w-3xl border-t border-line pt-8 sm:mt-16">
+            <h3 className="text-[1.0625rem] font-medium text-ink">What you get</h3>
+            <ul className="mt-5 grid gap-3">
               {travelPackage.deliverables.map((d) => (
                 <li key={d} className="flex gap-3 text-[0.9375rem] leading-relaxed text-pretty text-ink-2">
-                  <Icon name="check" size={16} strokeWidth={2} className="mt-1 shrink-0 text-ink-2" />
+                  <Icon name="check" size={16} strokeWidth={2} className="mt-1 shrink-0 text-muted" />
                   {d}
                 </li>
               ))}
@@ -114,18 +102,14 @@ export default function ForTravelPage() {
         </Container>
       </section>
 
-      <section aria-labelledby="travel-faq-title" className="border-t border-line-strong">
-        <div className="paper-grain bg-paper py-16 sm:py-24">
-          <Container className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
-            <SectionHeading
-              id="travel-faq-title"
-              kicker={travelFaqHeading.kicker}
-              title={travelFaqHeading.title}
-              className="lg:sticky lg:top-28 lg:self-start"
-            />
-            <Accordion marker="circle" items={travelFaq.map((f) => ({ title: f.q, content: <p>{f.a}</p> }))} />
-          </Container>
-        </div>
+      <section aria-labelledby="travel-faq-title" className="py-16 sm:py-24">
+        <Container>
+          <SectionHeading id="travel-faq-title" align="center" size="lg" title={travelFaqHeading.title} />
+          <Accordion
+            className="mx-auto mt-12 max-w-3xl sm:mt-16"
+            items={travelFaq.map((f) => ({ title: f.q, content: <p>{f.a}</p> }))}
+          />
+        </Container>
       </section>
 
       <ClosingCta
@@ -134,6 +118,7 @@ export default function ForTravelPage() {
         primaryCta={travelClosing.primaryCta}
         secondaryCta={travelClosing.secondaryCta}
       />
+      <LastUpdated />
     </>
   );
 }

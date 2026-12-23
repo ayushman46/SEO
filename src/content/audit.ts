@@ -156,6 +156,8 @@ export const auditDraftCopy = {
 
 export const auditExportCopy = {
   title: "Hand it to whoever builds your site",
+  /** the same place in the report's contents list */
+  shortTitle: "For your developer",
   helper:
     "Copy every issue as Markdown tickets with an acceptance test each, or as one prompt you can paste into a coding agent such as Claude Code or Cursor.",
   copyTickets: "Copy as developer tickets",

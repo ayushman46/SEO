@@ -27,13 +27,10 @@ export function CopyButton({ text, label, className }: { text: string; label: st
 
   return (
     <span className={cx("inline-flex flex-col items-end gap-1", className)}>
-      <button type="button" onClick={onClick} className={buttonClass({ variant: "secondary", size: "sm" })}>
+      <button type="button" onClick={onClick} className={buttonClass({ variant: "secondary", size: "sm", className: "min-w-[6.75rem]" })}>
         <Icon name={state === "copied" ? "check" : "file"} size={15} className="shrink-0" />
-        {/* Both words share one grid cell so the button keeps its width when the text swaps. */}
-        <span aria-hidden className="grid text-left">
-          <span className={cx("[grid-area:1/1]", state === "copied" && "invisible")}>{auditAiCopy.copy}</span>
-          <span className={cx("[grid-area:1/1]", state !== "copied" && "invisible")}>{auditAiCopy.copied}</span>
-        </span>
+        {/* min-w holds the longer word, so the button keeps its width when the text swaps. */}
+        <span aria-hidden>{state === "copied" ? auditAiCopy.copied : auditAiCopy.copy}</span>
         <span className="sr-only">
           {auditAiCopy.copy} {label}
         </span>

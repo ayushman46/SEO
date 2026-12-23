@@ -21,10 +21,9 @@ export default function MethodologyPage() {
         ]}
       />
       <PageHero
-        kicker={methodologyPage.kicker}
         title={methodologyPage.title}
         intro={methodologyPage.intro}
-        seed={53}
+        align="left"
         updated={u}
       >
         <Button href="/audit" size="lg" icon="arrow-right">
